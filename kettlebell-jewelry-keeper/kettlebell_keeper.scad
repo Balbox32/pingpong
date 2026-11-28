@@ -42,6 +42,7 @@ font         = "DM Serif Display";
 letter_size  = 15;   // cap height-ish
 letter_z     = 3.5;  // vertical centre of the letter on the bell
 letter_depth = 1.0;  // inlay / engraving depth
+letter_raise = 0;    // 0 = flush inlay; e.g. 0.8 makes the M stand proud of the surface
 
 /* ---------- decorative seam groove + grip flutes on the cup ---------- */
 groove   = 0.7;
@@ -93,12 +94,12 @@ module letter_prism() {
                      halign = "center", valign = "center");
 }
 
-// the part of the letter that sits in the outer skin of the bell (front side)
+// the letter (front side): sunk letter_depth into the bell, standing letter_raise proud of it
 module letter_skin() {
     intersection() {
         letter_prism();
         difference() {
-            ball();
+            sphere(r = R + letter_raise, $fn = 160);
             sphere(r = R - letter_depth, $fn = 160);
         }
     }
@@ -186,10 +187,11 @@ module cup_part() {
 
 white = [0.96, 0.94, 0.88];   // warm cream white
 black = [0.08, 0.08, 0.08];
+accent = black;      // preview colour of the M - print it in any filament you like
 
 module assembly(open = 0) {
     color(white) translate([0, 0, open]) top_part();
-    color(black) translate([0, 0, open]) letter_skin();
+    color(accent) translate([0, 0, open]) letter_skin();
     color(white) cup_part();
 }
 
