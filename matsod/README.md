@@ -5,8 +5,10 @@
 - `core.js` חוקי המשחק, הזון, התחנות והמשימות
 - `net.js` הלובי: הודעות מוצפנות (AES-GCM) דרך שרתי MQTT ציבוריים. קוד הלובי הוא המפתח
 - `ar.js` תפיסת פאוור-אפ במצלמה
+- `voice.js` מכשירי הקשר של הראנרים (לחץ ודבר). המיקרופון נפתח רק בזמן לחיצה
+- `sw.js` שומר את המשחק בטלפון כדי שיעבוד בלי אינטרנט. בכל עדכון מעלים את המספר ב-`V`
 - `app.js` מסכים, מפה וחיישנים
 
 המיקום נדלק רק בזמן סיבוב ונכבה בסופו, ביציאה וכשהדף לא מוצג. הוא לא נשמר בטלפון.
 
-מפה: © OpenStreetMap contributors (ODbL). ספריות: three.js, qrcode-generator (MIT). גופנים: Karantina, Rubik (OFL).
+מפה: © OpenStreetMap contributors (ODbL). ספריות: three.js, qrcode-generator (MIT), jsQR (Apache-2.0). גופנים: Karantina, Rubik (OFL).

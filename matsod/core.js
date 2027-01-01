@@ -45,7 +45,7 @@ export const STATIONS = [
 
 export const DEF = {
   hunters: 1, interval: 450, shrinks: 4, hide: 120, radius: 310, center: toLL(985, 770),
-  catch: 'infect', pu: 2, ar: true, ping: false, pulse: true, deadly: false, last: true, chaos: false
+  catch: 'infect', pu: 2, ar: true, ping: false, pulse: true, deadly: false, last: true, chaos: false, radio: true
 };
 
 // Task modes: do = honour system with a minimum time, jump/spin/still = measured by the phone.
@@ -65,17 +65,23 @@ export const POWERS = {
   hcompass: { n: 'חוש ציד', d: 'חץ ומרחק אל הראנר הכי קרוב', dur: 30, tier: 1, who: 'h', i: 'compass' },
   snap: { n: 'צילום לוויין', d: 'תמונה אחת של איפה כל הראנרים עכשיו', dur: 25, tier: 1, who: 'h', i: 'snap' },
   jam: { n: 'שיבוש', d: 'המפה של כל הראנרים נעלמת', dur: 40, tier: 2, who: 'h', i: 'jam' },
+  tap: { n: 'האזנת סתר', d: 'שומעים את מכשירי הקשר של הראנרים, והם לא יודעים', dur: 75, tier: 2, who: 'h', i: 'ear' },
   tracker: { n: 'גשש', d: 'עוקב אחרי הראנר הכי קרוב', dur: 45, tier: 2, who: 'h', i: 'target' },
   heagle: { n: 'עין הנץ', d: 'כל הראנרים חיים על המפה', dur: 30, tier: 3, who: 'h', i: 'eye' },
-  rcompass: { n: 'חוש סכנה', d: 'חץ ומרחק אל הנטר הכי קרוב', dur: 45, tier: 1, who: 'r', i: 'compass' },
+  rcompass: { n: 'חוש סכנה', d: 'חץ ומרחק אל ההנטר הכי קרוב', dur: 45, tier: 1, who: 'r', i: 'compass' },
   ghost: { n: 'הסוואה', d: 'אי אפשר לחשוף אותך על המפה', dur: 90, tier: 2, who: 'r', i: 'ghost' },
   decoy: { n: 'פיתיון', d: 'כשחושפים אותך, הנקודה שלך במקום אחר', dur: 120, tier: 2, who: 'r', i: 'decoy' },
-  reagle: { n: 'עין הנץ', d: 'כל הנטרים חיים על המפה', dur: 30, tier: 3, who: 'r', i: 'eye' },
-  shield: { n: 'מגן', d: 'התפיסה הבאה לא נחשבת, ויש לך 15 שניות לברוח', dur: 120, tier: 3, who: 'r', i: 'shield' },
-  freeze: { n: 'הקפאה', d: 'כל הנטרים חייבים לעמוד במקום', dur: 15, tier: 3, who: 'r', i: 'freeze' }
+  reagle: { n: 'עין הנץ', d: 'כל ההנטרים חיים על המפה', dur: 30, tier: 3, who: 'r', i: 'eye' },
+  shield: { n: 'מגן', d: 'התפיסה הבאה לא נחשבת, ויש לך 15 שניות לברוח', dur: 120, tier: 3, who: 'r', i: 'shield', local: 1 },
+  oracle: { n: 'נבואה', d: 'רואים על המפה איפה יהיה הזון האחרון', dur: 60, tier: 1, who: 'b', i: 'star', local: 1 },
+  pass: { n: 'חסינות מהזון', d: 'מותר לך להיות מחוץ לזון בלי להיחשף', dur: 75, tier: 2, who: 'b', i: 'pass', local: 1 },
+  freeze: { n: 'הקפאה', d: 'כל ההנטרים חייבים לעמוד במקום', dur: 15, tier: 3, who: 'r', i: 'freeze' }
 };
-export const powerFor = (sp, role, chaos) => {
-  const all = Object.keys(POWERS).filter(k => POWERS[k].who === role && (chaos || POWERS[k].tier === sp.tier));
+// A phone with no internet only gets power-ups that work on that phone alone.
+export const powerFor = (sp, role, chaos, offline, radios = true) => {
+  const mine = Object.keys(POWERS).filter(k => (POWERS[k].who === role || POWERS[k].who === 'b') && (radios || k !== 'tap'));
+  let all = mine.filter(k => chaos || POWERS[k].tier === sp.tier);
+  if (offline) { all = all.filter(k => POWERS[k].local); if (!all.length) all = mine.filter(k => POWERS[k].local); }
   return all[Math.floor(sp.pr * all.length)];
 };
 
@@ -127,6 +133,12 @@ export function spawns(G, now) {
   });
   sc.set(key, out); return out;
 }
+// Every runner has a radio waiting at a random station until the zone closes for the first time.
+export function radioOf(G, id) {
+  const R = Object.keys(G.roles).filter(k => G.roles[k] === 'r').sort(), i = R.indexOf(id); if (i < 0) return null;
+  const r = rng(G.seed + 'radio'), z = zones(G)[0], ok = G.stations.filter(s => dist(s, z) < z.r - 10).map(s => [r(), s]).sort((a, b) => a[0] - b[0]).map(a => a[1]);
+  return ok.length ? { ...ok[i % ok.length], until: times(G).h0 + times(G).iv } : null;
+}
 export const fxOn = (p, k, now) => (p?.fx || []).find(f => f.k === k && now >= f.t && now < f.t + POWERS[k].dur * 1000);
 export const teamFx = (ps, st, role, k, now) => { for (const p of ps) { if (st[p.id]?.role !== role) continue; const f = fxOn(p, k, now); if (f) return { ...f, by: p }; } return null; };
 
@@ -137,7 +149,7 @@ export function status(G, ps, now) {
   const ev = [];
   for (const p of ps) {
     for (const t of p.tags || []) if (!t.un) ev.push({ ...t, from: p.id });
-    if (p.self) ev.push({ id: 's' + p.id, target: p.id, t: p.self, from: null, why: 'self' });
+    if (p.self) ev.push({ id: 's' + p.id, target: p.id, t: p.self, from: null, by: p.selfBy || null, why: 'self' });
     if (p.dead) ev.push({ id: 'd' + p.id, target: p.id, t: p.dead, from: null, why: 'zone' });
   }
   ev.sort((a, b) => a.t - b.t || (a.id < b.id ? -1 : 1));
@@ -149,7 +161,7 @@ export function status(G, ps, now) {
       const f = (p?.fx || []).find(f => f.k === 'shield' && e.t >= f.t && e.t < f.t + POWERS.shield.dur * 1000 && !s.used?.includes(f.id));
       if (f) { (s.used ||= []).push(f.id); s.saves.push(e.t); continue; }
     }
-    s.at = e.t; s.by = e.from; s.tag = e.id; s.why = e.why || 'tag'; s.role = G.cfg.catch === 'infect' ? 'h' : 'x';
+    s.at = e.t; s.by = e.from || e.by || null; s.tag = e.id; s.why = e.why || 'tag'; s.role = G.cfg.catch === 'infect' ? 'h' : 'x';
   }
   return out;
 }

@@ -57,6 +57,7 @@ export class Net {
     const at = Date.now(); let m;
     try { m = JSON.parse(td.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: u.slice(0, 12) }, this.key, u.slice(12)))); } catch { return; }
     if (m.f === this.id) return;
+    if (m.k === 'v') { const id = m.f + m.b + '.' + m.q; this.vs ||= new Set(); if (this.vs.has(id)) return; this.vs.add(id); if (this.vs.size > 400) this.vs = new Set([...this.vs].slice(-150)); return this.onMsg(m, at); }
     const key = m.f + m.k, l = this.last[key]; // newest wins per sender and kind; copies from other brokers are dropped
     if (l && (m.b < l.b || m.b === l.b && m.q <= l.q)) return; this.last[key] = { b: m.b, q: m.q };
     this.onMsg(m, at);

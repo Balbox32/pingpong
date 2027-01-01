@@ -114,3 +114,11 @@ body:not([data-s=play]) #toasts{inset:calc(14px + var(--st)) 12px auto}
 @media(max-height:700px){.home h1{font-size:120px}.ring{width:150px;height:150px}.side{bottom:226px}}
 
 .osm{font-size:13px;color:#7fa9a1;text-align:center;direction:ltr}.bot .osm{text-align:left;margin-bottom:-6px;text-shadow:0 0 4px #000}
+
+.osm.y{color:var(--t1)}.pl .x{width:44px;height:44px;color:#ff9d85;display:grid;place-items:center}
+.fx button{display:flex;align-items:center;gap:6px;background:#eafff5;color:#0a2224;border-radius:20px;padding:5px 12px;font-weight:700;font-size:15px;min-height:34px}
+.hasrad .side{bottom:318px}.near .tk svg{width:32px;height:32px}
+.ptt{width:100%;min-height:66px;border-radius:18px;background:#fff;color:#0a2224;font-weight:800;font-size:18px;display:flex;align-items:center;justify-content:center;gap:12px;touch-action:none}.ptt svg{width:32px;height:32px}.ptt.on{background:var(--h);color:#fff;transform:scale(.98)}.ptt.in{background:var(--t1)}
+.bigqr{background:#fff;border-radius:16px;padding:10px;line-height:0}.bigqr svg{width:100%;height:auto;max-height:54vh}
+#full.scan{background:#0a2224;color:#fff}.cam{border-radius:22px;overflow:hidden;aspect-ratio:1;background:#000}.cam video{width:100%;height:100%;object-fit:cover}
+@media(max-height:700px){.hasrad .side{bottom:300px}}
