@@ -151,7 +151,7 @@ function start() {
 
 /* ---------- screens ---------- */
 const MODES = { full: [450, 4, 120, 'מלא', '7:30 לזון'], short: [240, 4, 90, 'קצר', '4:00 לזון'], blitz: [120, 3, 60, 'בזק', '2:00 לזון'] };
-const SPEC = [['ping', 'חשיפה בכל סגירה', 'כשהזון מתחיל להיסגר כל הראנרים נחשפים ל-10 שניות'], ['pulse', 'דופק', 'הטלפון של ראנר דופק כשהנטר מתקרב'], ['last', 'הניצול האחרון', 'ראנר אחרון שנשאר מקבל מגן במתנה'], ['radio', 'מכשירי קשר', 'לכל ראנר מחכה מכשיר במקום אקראי. מי שלא לקח אותו עד שהזון נסגר בפעם הראשונה נשאר בלי'], ['deadly', 'זון קטלני', 'ראנר שנשאר 45 שניות מחוץ לזון נתפס'], ['chaos', 'כאוס', 'כל משימה יכולה לתת כל פאוור-אפ'], ['ar', 'תפיסה במצלמה', 'אחרי המשימה מחפשים את הפאוור-אפ בתלת-מימד']];
+const SPEC = [['ping', 'חשיפה בכל סגירה', 'כשהזון מתחיל להיסגר כל הראנרים נחשפים ל-10 שניות'], ['pulse', 'דופק', 'הטלפון של ראנר דופק כשהנטר מתקרב'], ['last', 'הניצול האחרון', 'ראנר אחרון שנשאר מקבל מגן במתנה'], ['radio', 'מכשירי קשר', 'לכל ראנר מחכה מכשיר במקום אקראי. מי שלא לקח אותו עד שהזון נסגר בפעם הראשונה נשאר בלי. להנטרים יש קשר משלהם כל המשחק'], ['deadly', 'זון קטלני', 'ראנר שנשאר 45 שניות מחוץ לזון נתפס'], ['chaos', 'כאוס', 'כל משימה יכולה לתת כל פאוור-אפ'], ['ar', 'תפיסה במצלמה', 'אחרי המשימה מחפשים את הפאוור-אפ בתלת-מימד']];
 const SEC = s => s < 60 ? s + ' שנ׳' : mmss(s * 1000) + ' דק׳';
 let draft = '';
 function render() {
@@ -239,6 +239,7 @@ function tick(quiet) {
   if (watch && Date.now() - (me._g || 0) > 12000 && Date.now() - (me._q || 0) > 12000) { me._q = Date.now(); navigator.geolocation.getCurrentPosition(p => { if (!watch) return; me.lat = p.coords.latitude; me.lng = p.coords.longitude; me.acc = Math.round(p.coords.accuracy); me._g = Date.now(); }, () => { }, { enableHighAccuracy: true, maximumAge: 0, timeout: 11000 }); }
   if (emg) { me.outSince = 0; sosTick(); updHud(); return; }
   if (E.sos) { E.sos = ''; if (full.dataset.k === 'sos') closeFull(); SND.good(); toast('החירום הסתיים. ממשיכים לשחק', 'r', 5000); }
+  if (E.ch && E.ch !== role) pttUp(); E.ch = role;
   // zone
   if (me.lat && role !== 'x' && out > 0) { if (!me.outSince) { me.outSince = t; if (!quiet) { SND.bad(); } } } else me.outSince = 0;
   if (G.cfg.deadly && hunt && role === 'r' && me.outSince && t - me.outSince > 45000) me.dead = t;
@@ -282,24 +283,26 @@ function finish(o) {
 }
 
 /* ---------- hud ---------- */
-const radioAt = () => G.cfg.radio && meSt().role === 'r' && !me.radio ? C.radioOf(G, me.id) : null, hasRadio = () => G?.cfg.radio && me.radio && meSt().role === 'r';
+const radioAt = () => G.cfg.radio && meSt().role === 'r' && !me.radio ? C.radioOf(G, me.id) : null, hasRadio = () => G?.cfg.radio && (meSt().role === 'h' || me.radio && meSt().role === 'r');
+const onAir = () => Object.keys(talkers).filter(k => talkers[k] > Date.now() && st[k]?.role === meSt().role);
 const talkers = {}; let mic = '', echo = [];
 function radioHud() {
   const q = radioAt(), t = ctx.t, E = seenEv, live = q && t < q.until; if (E.rad && !live && !me.radio && ctx.role === 'r') { toast('מכשיר הקשר שלך נעלם', 'h', 5000); SND.bad(); } E.rad = !!live;
   hud.classList.toggle('hasrad', !!(live || hasRadio()));
-  if (hasRadio()) { put('rad', `<button class="ptt" data-ptt>${ic('radio')}<span id="pttx"></span></button>`); const on = Object.keys(talkers).filter(k => talkers[k] > Date.now()).map(k => P.get(k)?.name), x = $('#pttx'); let v = mic === 'on' ? 'מדבר… שחרר כדי לסיים' : mic ? 'פותח מיקרופון…' : on.length ? on.join(', ') + ' מדבר' : !links ? 'אין קליטה בלי אינטרנט' : 'לחץ והחזק כדי לדבר'; v = L(v); if (x.textContent !== v) x.textContent = v; x.parentNode.classList.toggle('on', !!mic); x.parentNode.classList.toggle('in', !mic && !!on.length); return; }
+  if (hasRadio()) { put('rad', `<button class="ptt" data-ptt>${ic('radio')}<span id="pttx"></span></button>`); const on = onAir().map(k => P.get(k)?.name), pals = others().some(p => st[p.id]?.role === ctx.role), x = $('#pttx'); let v = mic === 'on' ? 'מדבר… שחרר כדי לסיים' : mic ? 'פותח מיקרופון…' : on.length ? on.join(', ') + ' מדבר' : !links ? 'אין קליטה בלי אינטרנט' : ctx.role !== 'h' ? 'לחץ והחזק כדי לדבר' : pals ? 'קשר הנטרים: לחץ והחזק' : 'קשר הנטרים: אתה היחיד כרגע'; v = L(v); if (x.textContent !== v) x.textContent = v; x.parentNode.classList.toggle('on', !!mic); x.parentNode.classList.toggle('in', !mic && !!on.length); return; }
   if (!live) return put('rad', ''); const d = me.lat ? C.dist(me, q) : null, inn = d != null && d < reach();
   put('rad', `<button class="near rad ${inn ? 'in' : ''}" data-a="radio" style="--c:#fff"><span class="tk">${ic('radio')}</span><span><b>מכשיר הקשר שלך</b><small>${esc(q.n)}, נעלם בעוד ${mmss(q.until - t)}</small></span>${inn ? '<span class="go">קח</span>' : d == null ? '' : `<span class="mt">${Math.round(d)} מ׳</span>`}</button>`);
 }
 function radioIn(from, d) {
-  const spy = meSt().role === 'h' && C.fxOn(me, 'tap', now()); if (S !== 'play' || !hasRadio() && !spy || st[from]?.role !== 'r' || !P.get(from)?.radio || !ac) return; const i = d?.i, a = d?.a;
+  const spy = meSt().role === 'h' && C.fxOn(me, 'tap', now()); const ch = st[from]?.role, mine = hasRadio() && ch === meSt().role; // each team has its own channel
+  if (S !== 'play' || !ac || d?.c !== ch || ch === 'x' || ch === 'r' && !P.get(from)?.radio || !mine && !(spy && ch === 'r')) return; const i = d?.i, a = d?.a;
   if (!Number.isInteger(i) || i < 0 || i > 60 || typeof a !== 'string' || a.length > 4400 || /[^A-Za-z0-9+/=]/.test(a)) return;
   const ms = V.play(ac, from, sid(d.s), i, a, !!d.e, SND.click); talkers[from] = Date.now() + ms + 350; if (i === 0) buzz(50);
 }
 async function pttDown() {
-  audio(); if (mic) return; if (!links) return toast('אין קליטה: מכשיר הקשר צריך אינטרנט'); const t = Object.keys(talkers).find(k => talkers[k] > Date.now()); if (t) return toast(`${P.get(t)?.name} מדבר עכשיו`);
-  const s = rid(), stop = setTimeout(pttUp, 15000); mic = s; echo = []; radioHud();
-  try { const ok = await V.talk(ac, (i, a, e) => { if (sim) { echo.push([i, a, e]); if (e) echo.forEach(x => V.play(ac, 'me', s, ...x, SND.click)); } else net?.send('v', { s, i, a, e: e ? 1 : 0 }); }); if (ok && mic) { mic = 'on'; SND.click(); buzz(30); } }
+  audio(); if (mic) return; if (!links) return toast('אין קליטה: מכשיר הקשר צריך אינטרנט'); const t = onAir()[0]; if (t) return toast(`${P.get(t)?.name} מדבר עכשיו`);
+  const ch = meSt().role, s = rid(), stop = setTimeout(pttUp, 15000); mic = s; echo = []; radioHud();
+  try { const ok = await V.talk(ac, (i, a, e) => { if (sim) { echo.push([i, a, e]); if (e) echo.forEach(x => V.play(ac, 'me', s, ...x, SND.click)); } else net?.send('v', { s, i, a, c: ch, e: e ? 1 : 0 }); }); if (ok && mic) { mic = 'on'; SND.click(); buzz(30); } }
   catch { mic = ''; toast('אין גישה למיקרופון. תאשר אותו בהגדרות האתר', 'h', 5000); } if (!mic) clearTimeout(stop); radioHud();
 }
 function pttUp() { if (!mic) return; mic = ''; V.hush(); if ($('#pttx')) radioHud(); }
@@ -324,7 +327,7 @@ function updHud() {
   else if (z.next && !z.shrinking && hunt && ms < 60000 && me.lat && C.dist(me, z.next) > z.next.r) { c += ' info'; b = `אתה לא בעיגול הבא. ${Math.round(C.dist(me, z.next) - z.next.r)} מ׳ אליו`; }
   ban.hidden = !b; if (b) { ban.className = c; b = L(b); if (ban.textContent !== b) ban.textContent = b; }
   const mineFx = all.flatMap(p => (p.fx || []).filter(f => st[p.id]?.role === role && (p.id === me.id || ['heagle', 'reagle', 'snap', 'tracker', 'jam', 'freeze'].includes(f.k)) && t >= f.t && t < f.t + C.POWERS[f.k].dur * 1000));
-  const nf = near(foes()); put('fx', (!sim && !links && Date.now() - lostAt > 8000 ? `<button data-a="sync">${ic('cut')}בלי אינטרנט</button>` : '') + mineFx.map(f => { let x = ''; if (/compass/.test(f.k) && nf) { const a = C.bearing(me, nf.p) - (hdAbs ? me.hd || 0 : 0); x = ` ${Math.round(nf.d / 5) * 5} מ׳ <svg class="i" viewBox="0 0 24 24" style="transform:rotate(${Math.round(a / 6) * 6}deg)"><path fill="currentColor" d="M12 3l6 17-6-4-6 4Z"/></svg>`; } if (f.k === 'tap') { const w = Object.keys(talkers).filter(k => talkers[k] > Date.now()).map(k => esc(P.get(k)?.name)); x = w.length ? `: ${w.join(', ')} מדבר` : ', שקט בקשר'; } return `<span>${ic(C.POWERS[f.k].i)}${C.POWERS[f.k].n}${x}<b>${left(f)}</b></span>`; }).join(''));
+  const nf = near(foes()); put('fx', (!sim && !links && Date.now() - lostAt > 8000 ? `<button data-a="sync">${ic('cut')}בלי אינטרנט</button>` : '') + mineFx.map(f => { let x = ''; if (/compass/.test(f.k) && nf) { const a = C.bearing(me, nf.p) - (hdAbs ? me.hd || 0 : 0); x = ` ${Math.round(nf.d / 5) * 5} מ׳ <svg class="i" viewBox="0 0 24 24" style="transform:rotate(${Math.round(a / 6) * 6}deg)"><path fill="currentColor" d="M12 3l6 17-6-4-6 4Z"/></svg>`; } if (f.k === 'tap') { const w = Object.keys(talkers).filter(k => talkers[k] > Date.now() && st[k]?.role === 'r').map(k => esc(P.get(k)?.name)); x = w.length ? `: ${w.join(', ')} מדבר` : ', שקט בקשר'; } return `<span>${ic(C.POWERS[f.k].i)}${C.POWERS[f.k].n}${x}<b>${left(f)}</b></span>`; }).join(''));
   radioHud();
   // nearest mission
   const nb = $('#near'), n = role !== 'x' && me.lat && near(free); nb.hidden = !n;

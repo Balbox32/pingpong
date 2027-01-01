@@ -91,7 +91,9 @@ const D = `מיני-פיץ׳|Mini pitch
 הניצול האחרון|Last survivor
 ראנר אחרון שנשאר מקבל מגן במתנה|The last runner left gets a free shield
 מכשירי קשר|Radios
-לכל ראנר מחכה מכשיר במקום אקראי. מי שלא לקח אותו עד שהזון נסגר בפעם הראשונה נשאר בלי|A radio waits for each runner at a random spot. Miss it before the first shrink and you play without one
+לכל ראנר מחכה מכשיר במקום אקראי. מי שלא לקח אותו עד שהזון נסגר בפעם הראשונה נשאר בלי. להנטרים יש קשר משלהם כל המשחק|A radio waits for each runner at a random spot. Miss it before the first shrink and you play without one. Hunters have their own channel all game
+קשר הנטרים: לחץ והחזק|Hunter radio: press and hold
+קשר הנטרים: אתה היחיד כרגע|Hunter radio: you're the only one
 זון קטלני|Deadly zone
 ראנר שנשאר 45 שניות מחוץ לזון נתפס|A runner who stays outside the zone for 45 seconds is caught
 כאוס|Chaos
