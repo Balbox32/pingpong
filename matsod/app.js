@@ -1,6 +1,7 @@
 import * as C from './core.js';
 import { Net } from './net.js';
 import * as V from './voice.js';
+import { L, isEn, setLang } from './lang.js';
 const $ = s => document.querySelector(s), ui = $('#ui'), hud = $('#hud'), sheet = $('#sheet'), full = $('#full'), body = document.body;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const store = { get: k => { try { return JSON.parse(localStorage['mz_' + k] ?? 'null'); } catch { return null; } }, set: (k, v) => { try { localStorage['mz_' + k] = JSON.stringify(v); } catch { } } };
@@ -14,6 +15,7 @@ const I = {
   shield: 'M12 2.500 20 5.500v6c0 5-3.400 8.500-8 10-4.600-1.500-8-5-8-10v-6Z', freeze: 'M12 2v20M3.300 7l17.400 10M20.700 7 3.300 17M9.500 3.500 12 6l2.500-2.500M9.500 20.500 12 18l2.500 2.500',
   ear: 'M7 9.500a5 5 0 0 1 10 0c0 3.500-3.500 4-3.500 7.500a2.700 2.700 0 0 1-5.100 1.200M10 10a2 2 0 0 1 4 0c0 1.500-1.700 1.800-1.700 3.300M20 5.500a8 8 0 0 1 0 8',
   star: 'M12 2.500l2.900 6.200 6.600.800-4.900 4.600 1.300 6.700-5.900-3.400-5.900 3.400 1.300-6.700-4.900-4.600 6.600-.800Z', pass: 'M12 3a9 9 0 0 1 9 9M12 3a9 9 0 0 0-6.400 15.400M21 12a9 9 0 0 1-2.600 6.400M8.500 12.500l2.700 2.700 5-5.500', radio: 'M8 9h9v12H8ZM10 9V2.500M11 12.500h3M11 17h.01M14 17h.01', qr: 'M4 4h6v6H4ZM14 4h6v6h-6ZM4 14h6v6H4ZM14 14h2v2M20 14v2M14 20h2M18 18h2v2', cut: 'M4 4l16 16M5 12.500a10 10 0 0 1 4.500-2.600M14 9.700a10 10 0 0 1 5 2.800M8.500 16a5 5 0 0 1 7 0',
+  sos: 'M12 3 2.500 20h19ZM12 9.500v5M12 17.200v.1', globe: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',
   me: 'M12 7.500a4.500 4.500 0 1 0 0 9 4.500 4.500 0 0 0 0-9ZM12 2v3M12 19v3M2 12h3M19 12h3', all: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5', pocket: 'M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10Z', menu: 'M4 7h16M4 12h16M4 17h16', ok: 'M5 12.500 10 17.500 19.500 7', no: 'M6 6l12 12M18 6 6 18', share: 'M12 15V3M8 7l4-4 4 4M5 12v8h14v-8'
 };
 const ic = k => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${I[k]}"/></svg>`;
@@ -28,7 +30,7 @@ const offl = p => p.id !== me.id && extra(p.id) && Date.now() - (p._at || 0) > 1
 const fresh = p => p.id === me.id || p.bot || extra(p.id) || Date.now() - (p._at || 0) < 15000;
 const ps = () => [...P.values()].map(p => !G || p.round === G.seed ? p : { ...p, tags: [], fx: [], rej: [], done: [], doing: null, self: 0, dead: 0, radio: 0, outSince: 0 });
 const seat = () => { if (!G) return; const add = (id, name, col) => { if (!P.has(id)) P.set(id, { id, name, col, round: G.seed, ok: {}, tags: [], rej: [], fx: [], done: [], _at: 0 }); }; for (const id in G.who || {}) if (G.roles[id]) add(id, G.who[id].n, G.who[id].c); for (const x of G.extra || []) add(x.id, x.name, x.col); };
-let st = {}, snaps = {}, trail = {}, seenEv = {}, over = null, inv = [], task = null, arOn = false, pocket = false, playAt = 0;
+let emg = null, st = {}, snaps = {}, trail = {}, seenEv = {}, over = null, inv = [], task = null, arOn = false, pocket = false, playAt = 0;
 
 /* ---------- sound ---------- */
 let ac; const audio = () => { try { ac ||= new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') ac.resume(); } catch { } };
@@ -36,14 +38,14 @@ const tone = (f, t = 0, d = .15, type = 'triangle', v = .25, f2) => { if (!ac ||
 const SND = {
   siren() { for (let i = 0; i < 3; i++) { tone(420, i * .7, .36, 'sawtooth', .2, 880); tone(880, i * .7 + .35, .34, 'sawtooth', .2, 420); } buzz([300, 120, 300, 120, 500]); },
   good() { [523, 659, 784, 1046].forEach((f, i) => tone(f, i * .08, .2, 'triangle', .28)); buzz([40, 40, 80]); }, bad() { tone(220, 0, .5, 'sawtooth', .3, 70); buzz([200, 80, 400]); },
-  tick() { tone(1100, 0, .05, 'square', .1); }, click(at) { if (!ac) return; const t = Math.max(0, (at || ac.currentTime) - ac.currentTime); tone(1900, t, .05, 'square', .09); tone(1300, t + .05, .05, 'square', .09); }, ping() { tone(1480, 0, .5, 'sine', .25, 1400); buzz(60); }, heart() { tone(70, 0, .12, 'sine', .9, 45); tone(60, .17, .14, 'sine', .7, 40); buzz([45, 90, 45]); }, pop() { tone(700, 0, .09, 'sine', .25, 1200); }
+  tick() { tone(1100, 0, .05, 'square', .1); }, click(at) { if (!ac) return; const t = Math.max(0, (at || ac.currentTime) - ac.currentTime); tone(1900, t, .05, 'square', .09); tone(1300, t + .05, .05, 'square', .09); }, alarm() { for (let i = 0; i < 3; i++) { tone(960, i * .4, .19, 'square', .3); tone(640, i * .4 + .2, .19, 'square', .3); } buzz([400, 100, 400, 100, 400]); }, ping() { tone(1480, 0, .5, 'sine', .25, 1400); buzz(60); }, heart() { tone(70, 0, .12, 'sine', .9, 45); tone(60, .17, .14, 'sine', .7, 40); buzz([45, 90, 45]); }, pop() { tone(700, 0, .09, 'sine', .25, 1200); }
 };
 const toast = (t, c = '', ms = 3600) => { const d = document.createElement('div'); d.className = c; d.textContent = t; const box = $('#toasts'); box.append(d); while (box.children.length > 3) box.firstChild.remove(); setTimeout(() => d.remove(), ms); };
 
 /* ---------- phone sensors ---------- */
 let watch = 0, lock = null, mot = { n: 0, at: 0 }, simT = null;
 const keepOn = async () => { try { if (!lock && document.visibilityState === 'visible') { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => lock = null); } } catch { } };
-const needLoc = () => S === 'play' && !over && !sim && document.visibilityState === 'visible' && (!G?.roles[me.id] || st[me.id]?.role !== 'x');
+const needLoc = () => S === 'play' && !over && !sim && document.visibilityState === 'visible' && (emg || !G?.roles[me.id] || st[me.id]?.role !== 'x');
 function gpsOff() { if (watch) navigator.geolocation.clearWatch(watch); watch = 0; if (sim) return; for (const k of ['lat', 'lng', 'acc', 'hd']) delete me[k]; }
 function gpsAsk() { // lobby: only asks for permission, then the reading is thrown away
   if (!navigator.geolocation) { me.ok.g = 0; return render(); }
@@ -77,10 +79,12 @@ const pub = () => { const o = {}; for (const k in me) if (k[0] !== '_') o[k] = m
 const push = () => net?.send('p', pub()), pushG = () => { if (!G) return; net?.send('g', G); store.set('g_' + code, { G, at: Date.now() }); };
 const setG = f => { f(G); G.rev++; seat(); pushG(); render(); };
 const num = (v, d, a, b) => Number.isFinite(v) ? clamp(v, a, b) : d, sid = v => String(v ?? '').slice(0, 24), arr = (v, n, f) => Array.isArray(v) ? v.slice(-n).map(f) : [], ll = o => ({ lat: num(+o?.lat, 0, -90, 90), lng: num(+o?.lng, 0, -180, 180) });
+const cleanEnd = x => ({ id: sid(x?.id), r: sid(x?.r), s: num(x?.s, 0, 0, 9e15), e: num(x?.e, 0, 0, 9e15) });
 function cleanP(d) {
   const o = { id: sid(d.id), name: String(d.name || '').slice(0, 12), col: num(d.col, 0, 0, 5) | 0, ok: { g: d.ok?.g === 1 ? 1 : d.ok?.g === 0 ? 0 : undefined }, round: sid(d.round), outSince: num(d.outSince, 0, 0, 9e15), self: num(d.self, 0, 0, 9e15), dead: num(d.dead, 0, 0, 9e15), radio: num(d.radio, 0, 0, 9e15), selfBy: sid(d.selfBy), odo: num(d.odo, 0, 0, 1e6),
     tags: arr(d.tags, 60, t => ({ id: sid(t?.id), target: sid(t?.target), t: num(t?.t, 0, 0, 9e15), un: t?.un ? 1 : 0 })), rej: arr(d.rej, 60, sid), done: arr(d.done, 200, x => ({ sp: sid(x?.sp), t: num(x?.t, 0, 0, 9e15) })),
     fx: arr(d.fx, 60, f => ({ id: sid(f?.id), k: sid(f?.k), t: num(f?.t, 0, 0, 9e15), target: sid(f?.target), ...(f?.pos ? { pos: ll(f.pos) } : {}) })).filter(f => Object.hasOwn(C.POWERS, f.k)), doing: d.doing ? { sp: sid(d.doing.sp), tier: num(d.doing.tier, 1, 1, 3) } : null };
+  o.ack = sid(d.ack); o.sosx = arr(d.sosx, 20, cleanEnd); if (d.sos) o.sos = { id: sid(d.sos.id), t: num(d.sos.t, 0, 0, 9e15), r: sid(d.sos.r), why: num(d.sos.why, 2, 0, 2) | 0, at: sid(d.sos.at), n: String(d.sos.n || '').slice(0, 40), ...ll(d.sos) };
   if (Number.isFinite(d.lat) && Number.isFinite(d.lng)) Object.assign(o, ll(d), { acc: num(d.acc, 20, 0, 500) }); return o;
 }
 function cleanG(n) {
@@ -106,7 +110,7 @@ function onMsg(m, at) {
     if (!had) { if (S === 'lobby') { SND.pop(); } render(); } else if (S === 'lobby' && (old.name !== d.name || old.col !== d.col || old.ok?.g !== d.ok?.g)) render();
   } else if (m.k === 'g') {
     if (m.d?.v !== 1) return; const n = cleanG(m.d); const first = !G;
-    if (first || n.rev > G.rev || n.rev === G.rev && n.host < G.host) { const same = !first && n.seed === G.seed && n.phase === G.phase; G = n; seat(); store.set('g_' + code, { G, at: Date.now() }); if (!same || S === 'wait') route(); else if (S === 'lobby') render(); }
+    if (first || n.rev > G.rev || n.rev === G.rev && n.host < G.host) { const same = !first && n.seed === G.seed && n.phase === G.phase; n.pz = same ? G.pz : 0; G = n; seat(); store.set('g_' + code, { G, at: Date.now() }); if (!same || S === 'wait') route(); else if (S === 'lobby') render(); }
   } else if (m.k === 'hi') { setTimeout(() => { push(); if (G && (host() || !fresh(P.get(G.host) || {}))) pushG(); }, host() ? 50 : 400 + Math.random() * 600); setTimeout(gossip, 900); }
   else if (m.k === 'r') hear(m.d); else if (m.k === 'v') radioIn(m.f, m.d);
   else if (m.k === 'bye' && S === 'lobby') { P.delete(m.f); if (host() && extra(m.f)) A.rmextra(m.f); else render(); }
@@ -130,7 +134,7 @@ function route() {
   else if (S !== 'play' && S !== 'end' || me.round !== G.seed) begin();
   else if (G.phase === 'done' && !over) finish(G.over);
 }
-function blank() { Object.assign(me, { round: G.seed, tags: [], rej: [], fx: [], done: [], doing: null, outSince: 0, self: 0, selfBy: '', dead: 0, radio: 0, odo: 0, used: 0 }); inv = []; }
+function blank() { Object.assign(me, { round: G.seed, tags: [], rej: [], fx: [], done: [], doing: null, outSince: 0, sos: null, sosx: [], ack: '', self: 0, selfBy: '', dead: 0, radio: 0, odo: 0, used: 0 }); inv = []; }
 function begin() {
   seat();
   const back = me.round === G.seed; if (!back) blank(); snaps = {}; trail = {}; over = null; task = null; playAt = Date.now();
@@ -154,7 +158,7 @@ function render() {
   body.dataset.s = S;
   if (S === 'home') {
     const last = store.get('code'); delete body.dataset.r;
-    ui.innerHTML = `<div class="home"><h1>מצוד</h1><p class="sub">מנהנט אמיתי בשכונת C1, עם זון שנסגר עליכם.</p>
+    ui.innerHTML = `<div class="home"><button class="lang" data-a="lang">${ic('globe')}${isEn() ? 'עברית' : 'English'}</button><h1>מצוד</h1><p class="sub">מנהנט אמיתי בשכונת C1, עם זון שנסגר עליכם.</p>
     <input class="in" id="nm" maxlength="12" placeholder="איך קוראים לך?" value="${esc(me.name)}" autocomplete="off" aria-label="השם שלך">
     <div class="cols" role="group" aria-label="הצבע שלך">${COLS.map((c, i) => `<button data-a="col" data-v="${i}" style="--c:${c}" aria-label="צבע ${i + 1}" aria-pressed="${i === me.col}"></button>`).join('')}</div>
     <button class="btn hot big" data-a="create">פתח לובי</button>
@@ -193,18 +197,48 @@ function edit() {
 }
 
 /* ---------- game loop ---------- */
+/* ---------- emergency: pause the game and bring everyone to one place ---------- */
+const WHY = ['מישהו נפצע', 'משהו לא בטוח', 'צריך להתאסף'];
+function emergency(t) { // the pause length comes from the docs, so every phone stops and resumes the clock alike
+  me.sosx ||= []; const ends = new Map(me.sosx.filter(x => x.r === G.seed).map(x => [x.id, x]));
+  for (const p of P.values()) for (const x of p.sosx || []) if (x.r === G.seed) { const o = ends.get(x.id); if (!o || x.e < o.e) ends.set(x.id, x); }
+  me.sosx = [...ends.values()]; let on = null; for (const p of P.values()) { const q = p.sos; if (q && q.r === G.seed && !ends.has(q.id) && (!on || q.t < on.t)) on = { ...q, by: p.id }; }
+  const span = me.sosx.map(x => [x.s, x.e]); if (on) span.push([on.t, t]); span.sort((a, b) => a[0] - b[0]); let sum = 0, to = 0; for (const [a, b] of span) { const f = Math.max(a, to); if (b > f) { sum += b - f; to = b; } } G.pz = sum; emg = on;
+}
+const sosPos = e => { const p = P.get(e.by); return e.at === 'me' && p?.lat && (p === me || fresh(p)) ? p : e; }, sosName = e => e.at === 'me' ? P.get(e.by)?.name || '' : e.n;
+let pick = { why: 2, at: 'me' }, rang = 0;
+function sosSheet() {
+  const sp = ['pitch', 'play1', 'round'].map(i => G.stations.find(s => s.id === i)).filter(Boolean); if (!me.lat && pick.at === 'me') pick.at = sp[0]?.id || 'me';
+  const b = (k, v, t, on) => `<button data-a="sospick" data-k="${k}" data-v="${esc(v)}" aria-pressed="${on}">${esc(t)}</button>`;
+  openSheet(`<h2 style="color:#ff8466">קריאת חירום</h2><p>כולם עוצרים ומגיעים למקום אחד. המשחק נעצר והטלפונים של כולם מצפצפים.</p><b>מה קרה?</b><div class="seg v">${WHY.map((w, i) => b('why', i, w, pick.why === i)).join('')}</div><b>לאן?</b><div class="seg v">${me.lat ? b('at', 'me', 'אליי', pick.at === 'me') : ''}${sp.map(s => b('at', s.id, s.n, pick.at === s.id)).join('')}</div><button class="btn big hold" style="--c:#ff4a26;color:#fff" data-hold="sos"><i></i><span>לחץ והחזק: קרא לכולם</span></button><button class="btn" style="background:#1a4649" data-a="closesheet">ביטול</button>`);
+}
+function sendSOS() { const s = G.stations.find(s => s.id === pick.at), q = s || me; if (!Number.isFinite(q.lat)) return toast('לא הצלחתי לקבל מיקום', 'h'); me.sos = { id: rid(), t: now(), r: G.seed, why: pick.why, at: s ? s.id : 'me', n: s?.n || '', lat: q.lat, lng: q.lng }; me.ack = me.sos.id; closeSheet(); push(); save(); tick(); }
+function endSOS() { if (!emg) return; me.sosx.push({ id: emg.id, r: G.seed, s: emg.t, e: now() }); push(); save(); tick(); }
+function sosCard() {
+  const e = emg, mine = e.by === me.id; if (arOn) $('.ar-quit').click(); if (task) { task = null; me.doing = null; } pttUp(); closeSheet();
+  openFull('sos', `<h1>חירום</h1><p class="big">${mine ? 'קראת לכולם' : `${esc(P.get(e.by)?.name)} קורא לכולם`}</p><p>${WHY[e.why]}</p>${mine && !links && !sim ? '<p class="safe">אין לך אינטרנט, אז הקריאה לא תגיע לאף אחד. תתקשר אליהם.</p>' : ''}<div class="goto"><svg class="i" id="sa" viewBox="0 0 24 24"><path fill="currentColor" d="M12 3l6 17-6-4-6 4Z"/></svg><div><b>${esc(sosName(e))}</b><span id="sd"></span></div></div><div id="sack"></div><div id="swho" class="swho"></div><button class="btn" data-a="sosmap">הראה במפה</button><div class="tel"><a href="tel:101">מד״א<b>101</b></a><a href="tel:100">משטרה<b>100</b></a><a href="tel:102">כיבוי אש<b>102</b></a></div><button class="btn hold" style="--c:#fff" data-hold="sosend"><i></i><span>לחץ והחזק: הכול בסדר, ממשיכים</span></button>${host() ? '<button class="btn" data-a="stop">סיים את המשחק לכולם</button>' : ''}`, 'sos'); full._ = '';
+}
+function sosTick() {
+  const E = seenEv, e = emg; if (E.sos !== e.id) { E.sos = e.id; rang = 0; sosCard(); }
+  if (!watch && needLoc()) gps(); if (me.ack !== e.id && Date.now() - rang > 1500) { rang = Date.now(); SND.alarm(); }
+  if (full.dataset.k !== 'sos') return; const q = sosPos(e), d = me.lat ? C.dist(me, q) : null; $('#sd').textContent = e.by === me.id && e.at === 'me' ? L('מחכה כאן') : d == null ? '' : d < 25 ? L('הגיע') : `${Math.round(d)} ${L('מ׳')}`; $('#sa').style.display = d == null || d < 25 || e.by === me.id && e.at === 'me' ? 'none' : ''; if (d != null) $('#sa').style.transform = `rotate(${Math.round(C.bearing(me, q) - (hdAbs ? me.hd || 0 : 0))}deg)`;
+  const h = (me.ack === e.id ? '' : '<button class="btn big w" data-a="sosack">ראיתי, אני בדרך</button>') + '|' + others().filter(p => st[p.id] || fresh(p)).map(p => { const s = p.id === e.by && e.at === 'me' && fresh(p) ? 'מחכה כאן' : p.lat && fresh(p) && C.dist(p, q) < 30 ? 'הגיע' : !fresh(p) ? 'לא מחובר, תתקשרו אליו' : p.ack === e.id || p.bot ? 'בדרך' : 'עוד לא ראה'; return `<div><b>${esc(p.name)}</b><span>${s}</span></div>`; }).join('');
+  if (full._ !== h) { full._ = h; const i = h.indexOf('|'); $('#sack').innerHTML = h.slice(0, i); $('#swho').innerHTML = h.slice(i + 1); }
+}
 const meSt = () => st[me.id] || { role: 'x' }, others = () => ps().filter(p => p.id !== me.id);
 const foes = () => others().filter(p => p.lat && fresh(p) && st[p.id] && st[p.id].role !== 'x' && st[p.id].role !== meSt().role);
 const near = l => l.reduce((b, p) => { const d = C.dist(me, p); return !b || d < b.d ? { p, d } : b; }, null);
 const takenBy = id => ps().some(p => (p.done || []).some(d => d.sp === id));
 let lostAt = Date.now(), ctx = {}, lastPush = 0, lastBeat = 0, lastTrail = 0;
 function tick(quiet) {
-  if (S !== 'play' || !G) return; const t = now(), T = C.times(G), all = ps(); st = C.status(G, all, t); const mine = meSt(), role = mine.role, z = C.zoneAt(G, t), hunt = t >= T.h0, E = seenEv, nm = id => P.get(id)?.name || 'מישהו';
+  if (S !== 'play' || !G) return; const t = now(); emergency(t); const T = C.times(G), all = ps(); st = C.status(G, all, t); const mine = meSt(), role = mine.role, z = C.zoneAt(G, t), hunt = t >= T.h0, E = seenEv, nm = id => P.get(id)?.name || 'מישהו';
   if (sim) bots(t, z, hunt);
   const sp = C.spawns(G, t), free = role === 'h' && !hunt ? [] : sp.filter(s => !takenBy(s.id)), out = C.fxOn(me, 'pass', t) ? 0 : C.outside(me, z); ctx = { t, T, z, role, hunt, sp, free, out };
   body.dataset.r = role;
   if (watch && !needLoc()) { gpsOff(); push(); }
   if (watch && Date.now() - (me._g || 0) > 12000 && Date.now() - (me._q || 0) > 12000) { me._q = Date.now(); navigator.geolocation.getCurrentPosition(p => { if (!watch) return; me.lat = p.coords.latitude; me.lng = p.coords.longitude; me.acc = Math.round(p.coords.accuracy); me._g = Date.now(); }, () => { }, { enableHighAccuracy: true, maximumAge: 0, timeout: 11000 }); }
+  if (emg) { me.outSince = 0; sosTick(); updHud(); return; }
+  if (E.sos) { E.sos = ''; if (full.dataset.k === 'sos') closeFull(); SND.good(); toast('החירום הסתיים. ממשיכים לשחק', 'r', 5000); }
   // zone
   if (me.lat && role !== 'x' && out > 0) { if (!me.outSince) { me.outSince = t; if (!quiet) { SND.bad(); } } } else me.outSince = 0;
   if (G.cfg.deadly && hunt && role === 'r' && me.outSince && t - me.outSince > 45000) me.dead = t;
@@ -242,7 +276,7 @@ function finish(o) {
   closeAll(); task = null; me.doing = null; S = 'end'; body.dataset.s = 'end'; gpsOff(); lock?.release?.(); body.dataset.r = over.win; const won = over.stop ? null : st[me.id]?.start === over.win || (over.win === 'h' && meSt().role === 'h');
   hud.hidden = false; cam.follow = false; cam.fit = 1; over.t = Date.now(); won === false ? SND.bad() : SND.good(); push();
   const T = C.times(G), rows = ps().filter(p => st[p.id]).sort((a, b) => (st[b.id].at || 9e15) - (st[a.id].at || 9e15)), catches = id => Object.values(st).filter(s => s.by === id).length;
-  hud.innerHTML = `<div class="end"><div class="win"><h1>${over.stop ? 'המשחק נעצר' : over.win === 'h' ? 'ההנטרים ניצחו' : 'הראנרים שרדו'}</h1><p>${over.stop ? 'המארח סיים את הסיבוב.' : over.win === 'h' ? `תפסו את כולם אחרי ${mmss(over.at - T.h0)}` : 'הזון נסגר עד הסוף ועדיין יש מי שרץ'}. על המפה: כל המסלולים שלכם. המיקום כבר כבוי.</p></div>
+  hud.innerHTML = `<div class="end"><div class="win"><h1>${over.stop ? 'המשחק נעצר' : over.win === 'h' ? 'ההנטרים ניצחו' : 'הראנרים שרדו'}</h1><p>${over.stop ? 'המארח סיים את הסיבוב' : over.win === 'h' ? `תפסו את כולם אחרי ${mmss(over.at - T.h0)}` : 'הזון נסגר עד הסוף ועדיין יש מי שרץ'}. על המפה: כל המסלולים שלכם. המיקום כבר כבוי.</p></div>
   <table><tr><th>שחקן</th><th>איך זה נגמר</th><th>משימות</th><th>מרחק</th></tr>${rows.map(p => { const s = st[p.id]; return `<tr><td><i class="dot" style="--c:${COLS[p.col % 6] || COLS[0]}"></i>${esc(p.name)}</td><td>${s.start === 'h' ? `הנטר, ${catches(p.id)} תפיסות` : s.at ? `נתפס אחרי ${mmss(s.at - T.h0)}` : 'שרד'}</td><td>${(p.done || []).length}</td><td>${((p.odo || 0) / 1000).toFixed(1)} ק״מ</td></tr>`; }).join('')}</table>
   ${sim ? '<button class="btn hot big" data-a="practice">עוד סיבוב תרגול</button><button class="link" data-a="leave">למסך הראשי</button>' : host() ? '<button class="btn hot big" data-a="again">סיבוב נוסף</button>' : !fresh(P.get(G.host) || {}) ? '<button class="btn hot big" data-a="again">סיבוב נוסף</button>' : '<div class="foot wait" style="position:static;text-align:center">המארח פותח סיבוב נוסף</div><button class="link" data-a="leave">לצאת</button>'}</div>`;
 }
@@ -253,7 +287,7 @@ const talkers = {}; let mic = '', echo = [];
 function radioHud() {
   const q = radioAt(), t = ctx.t, E = seenEv, live = q && t < q.until; if (E.rad && !live && !me.radio && ctx.role === 'r') { toast('מכשיר הקשר שלך נעלם', 'h', 5000); SND.bad(); } E.rad = !!live;
   hud.classList.toggle('hasrad', !!(live || hasRadio()));
-  if (hasRadio()) { put('rad', `<button class="ptt" data-ptt>${ic('radio')}<span id="pttx"></span></button>`); const on = Object.keys(talkers).filter(k => talkers[k] > Date.now()).map(k => P.get(k)?.name), x = $('#pttx'), v = mic === 'on' ? 'מדבר… שחרר כדי לסיים' : mic ? 'פותח מיקרופון…' : on.length ? on.join(', ') + ' מדבר' : !links ? 'אין קליטה בלי אינטרנט' : 'לחץ והחזק כדי לדבר'; if (x.textContent !== v) x.textContent = v; x.parentNode.classList.toggle('on', !!mic); x.parentNode.classList.toggle('in', !mic && !!on.length); return; }
+  if (hasRadio()) { put('rad', `<button class="ptt" data-ptt>${ic('radio')}<span id="pttx"></span></button>`); const on = Object.keys(talkers).filter(k => talkers[k] > Date.now()).map(k => P.get(k)?.name), x = $('#pttx'); let v = mic === 'on' ? 'מדבר… שחרר כדי לסיים' : mic ? 'פותח מיקרופון…' : on.length ? on.join(', ') + ' מדבר' : !links ? 'אין קליטה בלי אינטרנט' : 'לחץ והחזק כדי לדבר'; v = L(v); if (x.textContent !== v) x.textContent = v; x.parentNode.classList.toggle('on', !!mic); x.parentNode.classList.toggle('in', !mic && !!on.length); return; }
   if (!live) return put('rad', ''); const d = me.lat ? C.dist(me, q) : null, inn = d != null && d < reach();
   put('rad', `<button class="near rad ${inn ? 'in' : ''}" data-a="radio" style="--c:#fff"><span class="tk">${ic('radio')}</span><span><b>מכשיר הקשר שלך</b><small>${esc(q.n)}, נעלם בעוד ${mmss(q.until - t)}</small></span>${inn ? '<span class="go">קח</span>' : d == null ? '' : `<span class="mt">${Math.round(d)} מ׳</span>`}</button>`);
 }
@@ -271,23 +305,24 @@ async function pttDown() {
 function pttUp() { if (!mic) return; mic = ''; V.hush(); if ($('#pttx')) radioHud(); }
 function drawHud() {
   hud.hidden = false;
-  hud.innerHTML = `<div class="top"><div class="rl" id="hr"></div><div class="ct"><small id="hl"></small><b id="ht"></b></div><div class="al"><small>ראנרים חיים</small><span id="ha"></span></div><div class="bar"><i id="hb"></i></div></div><div class="ban" id="ban" hidden></div><div class="fx" id="fx"></div>
-  <div class="side"><button data-a="pocket" aria-label="מצב כיס">${ic('pocket')}</button><button data-a="menu" aria-label="תפריט">${ic('menu')}</button><button data-a="fit" aria-label="כל הזון">${ic('all')}</button><button data-a="follow" id="fol" aria-label="המיקום שלי">${ic('me')}</button></div>
+  hud.innerHTML = `<div class="top"><div class="rl" id="hr"></div><div class="ct"><small id="hl"></small><b id="ht"></b></div><div class="al"><small>ראנרים חיים</small><span id="ha"></span></div><div class="bar"><i id="hb"></i></div></div><div class="ban" id="ban" data-a="sosopen" hidden></div><div class="fx" id="fx"></div>
+  <button class="sosbtn" data-a="sos" aria-label="קריאת חירום">SOS</button><div class="side"><button data-a="pocket" aria-label="מצב כיס">${ic('pocket')}</button><button data-a="menu" aria-label="תפריט">${ic('menu')}</button><button data-a="fit" aria-label="כל הזון">${ic('all')}</button><button data-a="follow" id="fol" aria-label="המיקום שלי">${ic('me')}</button></div>
   <div class="bot"><small class="osm">© OpenStreetMap</small><div id="rad"></div><button class="near" id="near" data-a="near" hidden></button><div class="act" id="act"></div></div>`; hud._ = {}; updHud();
 }
 const put = (id, html) => { const e = $('#' + id); if (e && hud._ && hud._[id] !== html) { hud._[id] = html; e.innerHTML = html; } };
-function nextLabel() { const { t, T, z, hunt } = ctx; return !hunt ? [meSt().role === 'h' ? 'ההנטרים יוצאים בעוד' : 'זמן לברוח', T.h0 - t, T.h0 - G.t0] : z.shrinking ? ['הזון נסגר עכשיו', z.doneAt - t, T.sd] : z.last ? ['הזון האחרון', T.end - t, T.iv] : ['הזון נסגר בעוד', z.nextAt - t, T.iv]; }
+function nextLabel() { const { t, T, z, hunt } = ctx; return !hunt ? [meSt().role === 'h' ? 'ההנטרים יוצאים בעוד' : 'זמן לברוח', T.h0 - t, G.cfg.hide * 1000] : z.shrinking ? ['הזון נסגר עכשיו', z.doneAt - t, T.sd] : z.last ? ['הזון האחרון', T.end - t, T.iv] : ['הזון נסגר בעוד', z.nextAt - t, T.iv]; }
 function updHud() {
   if (!$('#hr') || !ctx.T) return; const { t, role, z, free, out, hunt } = ctx, [l, ms, tot] = nextLabel(), run = Object.values(st).filter(s => s.start === 'r');
   put('hr', role === 'h' ? 'הנטר' : role === 'r' ? 'ראנר' : 'צופה'); put('hl', l); put('ht', mmss(ms)); put('ha', `${run.filter(s => s.role === 'r').length}/${run.length}`); $('#hb').style.width = clamp(ms / tot * 100, 0, 100) + '%'; $('#fol').classList.toggle('on', cam.follow);
   // banner: the single most urgent thing
   const all = ps(), ban = $('#ban'), frz = role === 'h' && C.teamFx(all, st, 'r', 'freeze', t), jam = role === 'r' && C.teamFx(all, st, 'h', 'jam', t); let b = '', c = 'ban';
   const left = f => Math.ceil((f.t + C.POWERS[f.k].dur * 1000 - t) / 1000);
-  if (!sim && (!me.lat || Date.now() - me._g > 45000)) b = me.ok.g === 0 ? 'המיקום חסום. תאשר אותו בהגדרות האתר' : 'מחפש GPS… תצא לשמיים פתוחים';
+  if (emg) { c += ' warn sosb'; const q = sosPos(emg); b = `חירום: ${sosName(emg)}${me.lat ? `, ${Math.round(C.dist(me, q))} מ׳` : ''}`; }
+  else if (!sim && (!me.lat || Date.now() - me._g > 45000)) b = me.ok.g === 0 ? 'המיקום חסום. תאשר אותו בהגדרות האתר' : 'מחפש GPS… תצא לשמיים פתוחים';
   else if (out > 0 && role !== 'x') { const s = (t - me.outSince) / 1000; c += ' warn'; b = `מחוץ לזון! ${Math.round(out)} מ׳ חזרה. ` + (s < 15 ? `חשיפה בעוד ${Math.ceil(15 - s)}` : G.cfg.deadly && role === 'r' && hunt ? `נתפס בעוד ${Math.ceil(45 - s)}` : 'היריבים רואים אותך'); }
   else if (frz) { c += ' warn'; b = `קפוא! אל תזוז ${left(frz)} שניות`; } else if (jam) b = `שיבוש: אין מפה עוד ${left(jam)} שניות`;
   else if (z.next && !z.shrinking && hunt && ms < 60000 && me.lat && C.dist(me, z.next) > z.next.r) { c += ' info'; b = `אתה לא בעיגול הבא. ${Math.round(C.dist(me, z.next) - z.next.r)} מ׳ אליו`; }
-  ban.hidden = !b; if (b) { ban.className = c; if (ban.textContent !== b) ban.textContent = b; }
+  ban.hidden = !b; if (b) { ban.className = c; b = L(b); if (ban.textContent !== b) ban.textContent = b; }
   const mineFx = all.flatMap(p => (p.fx || []).filter(f => st[p.id]?.role === role && (p.id === me.id || ['heagle', 'reagle', 'snap', 'tracker', 'jam', 'freeze'].includes(f.k)) && t >= f.t && t < f.t + C.POWERS[f.k].dur * 1000));
   const nf = near(foes()); put('fx', (!sim && !links && Date.now() - lostAt > 8000 ? `<button data-a="sync">${ic('cut')}בלי אינטרנט</button>` : '') + mineFx.map(f => { let x = ''; if (/compass/.test(f.k) && nf) { const a = C.bearing(me, nf.p) - (hdAbs ? me.hd || 0 : 0); x = ` ${Math.round(nf.d / 5) * 5} מ׳ <svg class="i" viewBox="0 0 24 24" style="transform:rotate(${Math.round(a / 6) * 6}deg)"><path fill="currentColor" d="M12 3l6 17-6-4-6 4Z"/></svg>`; } if (f.k === 'tap') { const w = Object.keys(talkers).filter(k => talkers[k] > Date.now()).map(k => esc(P.get(k)?.name)); x = w.length ? `: ${w.join(', ')} מדבר` : ', שקט בקשר'; } return `<span>${ic(C.POWERS[f.k].i)}${C.POWERS[f.k].n}${x}<b>${left(f)}</b></span>`; }).join(''));
   radioHud();
@@ -313,7 +348,7 @@ function tagSheet() {
 }
 function menu() {
   const late = host() ? others().filter(p => fresh(p) && !G.roles[p.id]) : [];
-  openSheet(`<h2>תפריט</h2><p class="dim">${watch ? 'המיקום פעיל ונשלח רק לשחקנים בלובי. הוא נכבה בסוף הסיבוב, ביציאה או כשהמסך נכבה.' : 'המיקום כבוי.'}</p><div class="who">${others().filter(p => st[p.id]).map(p => `<div style="display:flex;align-items:center;gap:12px"><span class="av" style="--c:${COLS[p.col % 6] || COLS[0]}">${esc((p.name || '?')[0])}</span><span style="flex:1;font-weight:700">${esc(p.name)}</span><span class="dim">${st[p.id].role === 'h' ? 'הנטר' : st[p.id].role === 'r' ? 'ראנר' : 'בחוץ'}${fresh(p) ? '' : ', לא מחובר'}</span></div>`).join('')}${late.map(p => `<div class="two"><button class="btn un" data-a="late" data-v="${esc(p.id)}" data-k="r">${esc(p.name)} כראנר</button><button class="btn un" data-a="late" data-v="${esc(p.id)}" data-k="h">${esc(p.name)} כהנטר</button></div>`).join('')}</div>${host() ? '<button class="btn hot" data-a="stop">סיים את המשחק לכולם</button>' : ''}<button class="btn" style="background:#1a4649" data-a="sync">${ic('qr')}סנכרון בלי אינטרנט</button><button class="btn" style="background:#1a4649" data-a="leave">צא מהמשחק</button><button class="btn w" data-a="closesheet">חזרה</button>`);
+  openSheet(`<h2>תפריט</h2><p class="dim">${watch ? 'המיקום פעיל ונשלח רק לשחקנים בלובי. הוא נכבה בסוף הסיבוב, ביציאה או כשהמסך נכבה.' : 'המיקום כבוי.'}</p><div class="who">${others().filter(p => st[p.id]).map(p => `<div style="display:flex;align-items:center;gap:12px"><span class="av" style="--c:${COLS[p.col % 6] || COLS[0]}">${esc((p.name || '?')[0])}</span><span style="flex:1;font-weight:700">${esc(p.name)}</span><span class="dim">${st[p.id].role === 'h' ? 'הנטר' : st[p.id].role === 'r' ? 'ראנר' : 'בחוץ'}${fresh(p) ? '' : ', לא מחובר'}</span></div>`).join('')}${late.map(p => `<div class="two"><button class="btn un" data-a="late" data-v="${esc(p.id)}" data-k="r">${esc(p.name)} כראנר</button><button class="btn un" data-a="late" data-v="${esc(p.id)}" data-k="h">${esc(p.name)} כהנטר</button></div>`).join('')}</div>${host() ? '<button class="btn hot" data-a="stop">סיים את המשחק לכולם</button>' : ''}<button class="btn" style="background:#1a4649" data-a="sync">${ic('qr')}סנכרון בלי אינטרנט</button><div class="two"><button class="btn" style="background:#1a4649" data-a="lang">${ic('globe')}${isEn() ? 'עברית' : 'English'}</button><button class="btn" style="background:#1a4649" data-a="leave">צא מהמשחק</button></div><button class="btn w" data-a="closesheet">חזרה</button>`);
 }
 function powerSheet(i) { const v = inv[i], p = C.POWERS[v.k]; openSheet(`<div class="pw"><div class="ic">${ic(p.i)}</div><div><h2>${p.n}</h2><p class="dim">${p.dur} שניות</p></div></div><p class="tx">${p.d}.</p>${v.k === 'tap' && !ps().some(q => q.radio && st[q.id]?.role === 'r') ? '<p class="dim">לאף ראנר אין כרגע מכשיר קשר, אז אין למי להאזין.</p>' : ''}${!sim && !links && !p.local ? '<p class="dim">אין אינטרנט עכשיו, אז הוא לא יעבוד. כדאי לשמור אותו.</p>' : ''}<button class="btn big" style="background:var(--c);color:#0a2224" data-a="usepower" data-v="${i}">הפעל</button><button class="btn" style="background:#1a4649" data-a="closesheet">שמור לאחר כך</button>`); sheet.firstChild.style.setProperty('--c', THEX[p.tier]); }
 function usePower(i) {
@@ -373,12 +408,12 @@ const CK = ['hunters', 'interval', 'shrinks', 'hide', 'radius', 'catch', 'pu', '
 function packQR() {
   const c = G.cfg, own = JSON.stringify(G.stations.map(s => s.id + s.lat)) === JSON.stringify(C.STATIONS.map(s => s.id + s.lat)), rel = t => t - G.t0;
   const d = [...P.values()].map(p => p.id === me.id ? me : p).filter(p => p.round === G.seed && (p.tags?.length || p.self || p.dead || p.rej?.length || p.radio || p.fx?.some(f => f.k === 'shield'))).map(p => [p.id, (p.tags || []).map(t => [t.id, t.target, rel(t.t), t.un ? 1 : 0]), p.rej || [], (p.fx || []).filter(f => f.k === 'shield').map(f => [f.id, rel(f.t)]), p.self ? rel(p.self) : 0, p.selfBy || '', p.dead ? rel(p.dead) : 0, p.radio ? 1 : 0]);
-  return JSON.stringify(['mz', code, now(), G.rev, G.host, G.phase, G.seed, G.t0, CK.map(k => c[k] === true ? 1 : c[k] === false ? 0 : c[k]), [c.center.lat, c.center.lng], Object.keys(G.roles).map(i => [i, G.roles[i], G.who?.[i]?.n || P.get(i)?.name || '', G.who?.[i]?.c ?? (P.get(i)?.col | 0)]), (G.extra || []).map(x => x.id), own ? 0 : G.stations.map(s => [s.id, s.n, s.k, +s.lat.toFixed(6), +s.lng.toFixed(6)]), d]);
+  return JSON.stringify(['mz', code, now(), G.rev, G.host, G.phase, G.seed, G.t0, CK.map(k => c[k] === true ? 1 : c[k] === false ? 0 : c[k]), [c.center.lat, c.center.lng], Object.keys(G.roles).map(i => [i, G.roles[i], G.who?.[i]?.n || P.get(i)?.name || '', G.who?.[i]?.c ?? (P.get(i)?.col | 0)]), (G.extra || []).map(x => x.id), own ? 0 : G.stations.map(s => [s.id, s.n, s.k, +s.lat.toFixed(6), +s.lng.toFixed(6)]), d, (me.sosx || []).filter(x => x.r === G.seed).map(x => [x.id, rel(x.s), rel(x.e)])]);
 }
 function openQR(txt) {
   const a = JSON.parse(txt); if (a[0] !== 'mz' || !/^[A-Z0-9]{8}$/.test(a[1]) || !Number.isFinite(a[2])) throw 0; const cfg = Object.fromEntries(CK.map((k, i) => [k, a[8][i]])), roles = {}, who = {}; for (const [i, r, n, c] of a[10]) { roles[i] = r; who[i] = { n, c }; } cfg.center = { lat: a[9][0], lng: a[9][1] };
   const g = cleanG({ rev: a[3], host: a[4], phase: a[5], seed: a[6], t0: a[7], cfg, roles, who, extra: a[10].filter(x => a[11].includes(x[0])).map(([id, , name, col]) => ({ id, name, col })), stations: a[12] ? a[12].map(([id, n, k, lat, lng]) => ({ id, n, k, lat, lng })) : C.STATIONS }), t0 = g.t0;
-  return { code: a[1], at: a[2], g, docs: a[13].map(x => ({ id: x[0], round: g.seed, name: who[x[0]]?.n, col: who[x[0]]?.c, tags: x[1].map(t => ({ id: t[0], target: t[1], t: t[2] + t0, un: t[3] })), rej: x[2], fx: x[3].map(f => ({ id: f[0], k: 'shield', t: f[1] + t0 })), self: x[4] ? x[4] + t0 : 0, selfBy: x[5], dead: x[6] ? x[6] + t0 : 0, radio: x[7] ? t0 : 0 })) };
+  return { ends: (Array.isArray(a[14]) ? a[14] : []).slice(0, 20).map(x => cleanEnd({ id: x[0], r: g.seed, s: x[1] + t0, e: x[2] + t0 })), code: a[1], at: a[2], g, docs: a[13].map(x => ({ id: x[0], round: g.seed, name: who[x[0]]?.n, col: who[x[0]]?.c, tags: x[1].map(t => ({ id: t[0], target: t[1], t: t[2] + t0, un: t[3] })), rej: x[2], fx: x[3].map(f => ({ id: f[0], k: 'shield', t: f[1] + t0 })), self: x[4] ? x[4] + t0 : 0, selfBy: x[5], dead: x[6] ? x[6] + t0 : 0, radio: x[7] ? t0 : 0 })) };
 }
 const bigQR = t => { try { qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8']; const q = qrcode(0, 'L'); q.addData(t); q.make(); return q.createSvgTag({ cellSize: 4, margin: 8, scalable: true }); } catch { return ''; } };
 function syncSheet() {
@@ -399,13 +434,13 @@ let got = null;
 async function scanNow() { audio(); const t = await readQR(); if (t) gotQR(t); }
 function gotQR(t) {
   let q; try { q = openQR(t); } catch { return toast(/#[A-Z0-9]{8}$/.test(t) ? 'זה הקוד של הלובי, והוא צריך אינטרנט. חכה שהמארח יתחיל ותסרוק את הקוד שלו מהתפריט' : 'זה לא קוד של המשחק', 'h', 7000); }
-  if (G && code === q.code && S !== 'home' && q.g.roles[me.id]) { if (!offs.length) off = Date.now() - q.at; if (q.g.seed !== G.seed) { if (q.g.rev > G.rev) { G = q.g; seat(); hear(q.docs); route(); } return toast('עברת לסיבוב החדש'); } const n = hear(q.docs); SND.good(); buzz(80); gossip(); tick(); return toast(n ? 'סונכרן. יש עדכונים חדשים' : 'סונכרן. אין שום דבר חדש', 'r'); }
+  if (G && code === q.code && S !== 'home' && q.g.roles[me.id]) { if (!offs.length) off = Date.now() - q.at; if (q.g.seed !== G.seed) { if (q.g.rev > G.rev) { G = q.g; seat(); hear(q.docs); route(); } return toast('עברת לסיבוב החדש'); } const n = hear(q.docs); (me.sosx ||= []).push(...q.ends); SND.good(); buzz(80); gossip(); tick(); return toast(n ? 'סונכרן. יש עדכונים חדשים' : 'סונכרן. אין שום דבר חדש', 'r'); }
   got = q; if (q.g.roles[me.id]) return joinAs(me.id); const ids = Object.keys(q.g.roles), x = new Set(q.g.extra.map(e => e.id)); ids.sort((a, b) => x.has(b) - x.has(a)); openSheet(`<h2>מי אתה?</h2><div class="who">${ids.filter(i => !x.size || x.has(i)).map(i => `<button class="btn" data-a="iam" data-v="${esc(i)}"><span class="av" style="--c:${COLS[q.g.who[i].c] || COLS[0]}">${esc((q.g.who[i].n || '?')[0])}</span>${esc(q.g.who[i].n)}</button>`).join('')}</div>`);
 }
 async function joinAs(id) {
   const q = got; if (!q) return; got = null; closeSheet(); P.delete(me.id); me.id = id; me.name = q.g.who[id].n; me.col = q.g.who[id].c; store.set('id', id); store.set('name', me.name); P.set(id, me); me.ok.asked = 1;
   for (const E of [window.DeviceMotionEvent, window.DeviceOrientationEvent]) try { await E?.requestPermission?.(); } catch { }
-  store.set('g_' + q.code, { G: q.g, at: Date.now() }); net?.close(); enter(q.code, false, Date.now() - q.at); hear(q.docs);
+  store.set('g_' + q.code, { G: q.g, at: Date.now() }); net?.close(); enter(q.code, false, Date.now() - q.at); hear(q.docs); (me.sosx ||= []).push(...q.ends);
 }
 
 /* ---------- practice bots ---------- */
@@ -434,7 +469,7 @@ const fit = () => { D = Math.min(devicePixelRatio || 1, 2); W = cv.clientWidth; 
 const scr = (x, y) => [(x - cam.x) * cam.z + W / 2, (y - cam.y) * cam.z + H / 2 + (cam.oy || 0)];
 const pxy = p => C.toPx(p.lat, p.lng), circ = (c, x, y, r) => { c.beginPath(); c.arc(x, y, Math.max(0, r), 0, 6.2832); };
 const hatch = (() => { const c = document.createElement('canvas'); c.width = c.height = 22; const x = c.getContext('2d'); x.strokeStyle = 'rgba(255,90,50,.5)'; x.lineWidth = 4; x.beginPath(); for (const o of [-22, 0, 22]) { x.moveTo(o - 3, 25); x.lineTo(o + 25, -3); } x.stroke(); return g.createPattern(c, 'repeat'); })();
-const label = (t, x, y, f = 700, s = 14, c = '#fff') => { g.font = `${f} ${s}px Rubik,Arial`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 4; g.lineJoin = 'round'; g.strokeStyle = '#071a1cdd'; g.strokeText(t, x, y); g.fillStyle = c; g.fillText(t, x, y); };
+const label = (t, x, y, f = 700, s = 14, c = '#fff') => { t = L(t); g.font = `${f} ${s}px Rubik,Arial`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 4; g.lineJoin = 'round'; g.strokeStyle = '#071a1cdd'; g.strokeText(t, x, y); g.fillStyle = c; g.fillText(t, x, y); };
 function zoneDraw(z, t, next) {
   const [x, y] = scr(...pxy(z)), r = z.r / C.MPP * cam.z; g.beginPath(); g.rect(0, 0, W, H); g.arc(x, y, r, 0, 6.2832, true); g.fillStyle = 'rgba(190,30,8,.34)'; g.fill(); g.fillStyle = hatch; g.fill();
   circ(g, x, y, r); g.lineWidth = 9; g.strokeStyle = 'rgba(255,120,80,.35)'; g.stroke(); g.lineWidth = 3.5; g.strokeStyle = '#fff'; g.stroke();
@@ -467,8 +502,9 @@ function frame(ts) {
   zoneDraw(z, ts, z.next); for (const s of ctx.free || []) spawnDraw(s, ts, ctx.nearest === s);
   if (C.fxOn(me, 'oracle', t)) { const f = C.zones(G).at(-1), [x, y] = scr(...pxy(f)), R = f.r / C.MPP * cam.z; circ(g, x, y, R); g.fillStyle = 'rgba(95,240,184,.3)'; g.fill(); g.lineWidth = 4; g.strokeStyle = '#5ff0b8'; g.stroke(); label('הזון האחרון', x, y, 700, 15); }
   const rq = radioAt(); if (rq && t < rq.until) { const [x, y] = scr(...pxy(rq)), b = Math.sin(ts / 300) * 3, k = ts / 1000 % 1; circ(g, x, y - 26, 20 + k * 22); g.strokeStyle = '#fff'; g.globalAlpha = 1 - k; g.lineWidth = 3; g.stroke(); g.globalAlpha = 1; g.beginPath(); g.roundRect(x - 19, y - 45 + b, 38, 38, 11); g.fillStyle = '#fff'; g.strokeStyle = '#071a1c'; g.lineWidth = 5; g.stroke(); g.fill(); g.save(); g.translate(x - 15, y - 41 + b); g.scale(1.25, 1.25); g.lineWidth = 2; g.lineCap = g.lineJoin = 'round'; g.strokeStyle = '#0a2224'; g.stroke(RP); g.restore(); label('מכשיר הקשר שלך', x, y + 12, 700, 13); }
+  if (emg) { const [x, y] = scr(...pxy(sosPos(emg))), k = ts / 900 % 1; if (me.lat) { const [a, b] = scr(...pxy(me)); g.beginPath(); g.moveTo(a, b); g.lineTo(x, y); g.setLineDash([12, 9]); g.lineDashOffset = -ts / 30; g.lineWidth = 5; g.strokeStyle = '#fff'; g.stroke(); g.setLineDash([]); } for (const q of [k, (k + .5) % 1]) { circ(g, x, y, 14 + q * 60); g.strokeStyle = '#ff4a26'; g.globalAlpha = 1 - q; g.lineWidth = 6; g.stroke(); } g.globalAlpha = 1; circ(g, x, y, 15); g.fillStyle = '#ff4a26'; g.strokeStyle = '#fff'; g.lineWidth = 5; g.stroke(); g.fill(); label('חירום', x, y - 34, 800, 20); }
   const all = ps(), self = all.find(p => p.id === me.id);
-  for (const p of all) { if (p.id === me.id) continue; const s = C.seen(G, all, st, self, p, t, snaps); if (!s) { p._x = null; continue; } let [a, b] = pxy(s); const q = P.get(p.id); if (q._x != null && Math.hypot(a - q._x, b - q._y) < 160) { a = q._x + (a - q._x) * .18; b = q._y + (b - q._y) * .18; } q._x = a; q._y = b; const [x, y] = scr(a, b), team = s.why === 'team'; pin(x, y, COLS[p.col % 6] || COLS[0], (p.name || '?')[0], p.name + (s.why === 'snap' ? ' (היה פה)' : !fresh(p) ? ` (לפני ${Math.max(1, Math.round((Date.now() - (p._at || 0)) / 60000))} דק׳)` : ''), { ring: st[p.id].role === 'h' ? '#ff4a26' : '#f3f957', pulse: !team && s.why !== 'snap', t: ts, a: s.why === 'snap' || !fresh(p) ? .65 : 1, r: team ? 15 : 20 }); }
+  for (const p of all) { if (p.id === me.id) continue; const s = emg && p.lat && fresh(p) && st[p.id] ? { lat: p.lat, lng: p.lng, why: 'team' } : C.seen(G, all, st, self, p, t, snaps); if (!s) { p._x = null; continue; } let [a, b] = pxy(s); const q = P.get(p.id); if (q._x != null && Math.hypot(a - q._x, b - q._y) < 160) { a = q._x + (a - q._x) * .18; b = q._y + (b - q._y) * .18; } q._x = a; q._y = b; const [x, y] = scr(a, b), team = s.why === 'team'; pin(x, y, COLS[p.col % 6] || COLS[0], (p.name || '?')[0], p.name + (s.why === 'snap' ? ' (היה פה)' : !fresh(p) ? ` (לפני ${Math.max(1, Math.round((Date.now() - (p._at || 0)) / 60000))} דק׳)` : ''), { ring: st[p.id].role === 'h' ? '#ff4a26' : '#f3f957', pulse: !team && s.why !== 'snap', t: ts, a: s.why === 'snap' || !fresh(p) ? .65 : 1, r: team ? 15 : 20 }); }
   meDraw(t);
 }
 function replay(ts) {
@@ -492,7 +528,7 @@ const moveSt = q => { setG(x => { x.stations = x.stations.map(s => s.id === sel 
 const A = {
   col: v => { me.col = +v; store.set('col', me.col); render(); }, create: () => { if (needName()) { store.set('name', me.name); enter(newCode(), true); } },
   join: () => { const c = ($('#cd').value || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (!needName()) return; if (c.length !== 8) return toast('בקוד יש 8 אותיות ומספרים'); store.set('name', me.name); enter(c); },
-  practice, prep, leave, share: async () => { const d = { title: 'מצוד C1', text: `בוא למצוד ב-C1. קוד: ${code}`, url: url() }; if (navigator.share) { try { await navigator.share(d); return; } catch (e) { if (e.name === 'AbortError') return; } } copy(); },
+  practice, prep, leave, lang: () => { setLang(isEn() ? 'he' : 'en'); closeSheet(); if (S === 'play') { drawHud(); } else render(); }, share: async () => { const d = { title: L('מצוד C1'), text: L(`בוא למצוד ב-C1. קוד: ${code}`), url: url() }; if (navigator.share) { try { await navigator.share(d); return; } catch (e) { if (e.name === 'AbortError') return; } } copy(); },
   force: v => setG(x => { const f = x.cfg.force ||= {}; f[v] = { undefined: 'h', h: 'r' }[f[v]]; if (!f[v]) delete f[v]; const n = Object.values(f).filter(a => a === 'h').length; if (n > x.cfg.hunters) x.cfg.hunters = n; }),
   hunt: v => setG(x => { const n = ps().filter(fresh).length; x.cfg.hunters = clamp(clamp(x.cfg.hunters, 1, Math.max(1, n - 1)) + +v, 1, Math.max(1, n - 1)); }), mode: v => setG(x => { const m = MODES[v]; Object.assign(x.cfg, { interval: m[0], shrinks: m[1], hide: m[2] }); }),
   set: (v, el) => setG(x => { x.cfg[el.dataset.k] = isNaN(v) ? v : +v; }), tog: v => setG(x => { x.cfg[v] = !x.cfg[v]; }), takehost: () => setG(x => { x.host = me.id; }),
@@ -501,16 +537,17 @@ const A = {
   editok: () => { const c = C.toLL(cam.x, cam.y); S = 'lobby'; hud.hidden = true; hud.innerHTML = ''; setG(x => { x.cfg.center = c; }); store.set('cfg', { ...G.cfg, force: {} }); }, streset: () => { setG(x => { x.stations = C.STATIONS; x.cfg.center = C.DEF.center; x.cfg.radius = C.DEF.radius; }); store.set('stations', null); A.edit(); },
   sthere: () => { toast('בודק איפה אתה…'); navigator.geolocation?.getCurrentPosition(p => { if (sel) { moveSt({ lat: p.coords.latitude, lng: p.coords.longitude }); toast('התחנה הוזזה'); } }, () => toast('לא הצלחתי לקבל מיקום', 'h'), { enableHighAccuracy: true, maximumAge: 3000, timeout: 15000 }); }, stcenter: () => moveSt(C.toLL(cam.x, cam.y)), stdel: () => { setG(x => { x.stations = x.stations.filter(s => s.id !== sel); }); store.set('stations', G.stations); sel = null; edit(); }, stoff: () => { sel = null; edit(); },
   closefull: closeFull, closesheet: closeSheet, follow: () => { cam.follow = true; cam.z = Math.max(cam.z, 1.3); }, fit: () => { cam.fit = 2; }, pocket: openPocket, menu,
-  near: () => { if (ctx.near) openTask(ctx.near); else if (ctx.nearest) { cam.follow = false;[cam.x, cam.y] = C.toPx(ctx.nearest.lat, ctx.nearest.lng); } },
+  near: () => { if (emg) return toast('המשחק עצור בגלל חירום'); if (ctx.near) openTask(ctx.near); else if (ctx.nearest) { cam.follow = false;[cam.x, cam.y] = C.toPx(ctx.nearest.lat, ctx.nearest.lng); } },
+  sos: () => { if (emg) A.sosopen(); else sosSheet(); }, sospick: (v, el) => { pick[el.dataset.k] = el.dataset.k === 'why' ? +v : v; sosSheet(); }, sosopen: () => { if (emg) { sosCard(); sosTick(); } }, sosack: () => { me.ack = emg?.id || ''; push(); sosTick(); }, sosmap: () => { closeFull(); if (!emg) return; const q = pxy(sosPos(emg)), m = me.lat ? pxy(me) : q; cam.follow = false; cam.x = (q[0] + m[0]) / 2; cam.y = (q[1] + m[1]) / 2; cam.z = clamp(Math.min(W / (Math.abs(q[0] - m[0]) + 160), H * .5 / (Math.abs(q[1] - m[1]) + 160)), .4, 2); },
   radio: () => { const q = radioAt(); if (!q) return; if (me.lat && C.dist(me, q) < reach()) { me.radio = now(); SND.good(); push(); save(); toast('מכשיר הקשר אצלך. לחץ והחזק כדי לדבר עם הראנרים', 'r', 5000); tick(); } else { cam.follow = false;[cam.x, cam.y] = pxy(q); } },
   addextra: () => openSheet('<h2>שחקן בלי אינטרנט</h2><p>הטלפון שלו צריך לפתוח את האתר פעם אחת עם אינטרנט, למשל דרך נקודה חמה שלך. אחרי שמתחילים הוא לוחץ "אין לי אינטרנט" וסורק QR מהמסך שלך.</p><input class="in" id="xn" maxlength="12" placeholder="איך קוראים לו?" autocomplete="off" aria-label="שם השחקן"><button class="btn run" data-a="saveextra">הוסף</button><button class="btn" style="background:#1a4649" data-a="closesheet">ביטול</button>'),
   saveextra: () => { const n = $('#xn').value.trim().slice(0, 12); if (!n) return; const used = [...P.values()].map(p => p.col), c = COLS.findIndex((_, i) => !used.includes(i)); closeSheet(); setG(x => { (x.extra ||= []).push({ id: rid(), name: n, col: Math.max(0, c) }); }); },
   rmextra: v => { P.delete(v); setG(x => { x.extra = x.extra.filter(e => e.id !== v); delete x.cfg.force?.[v]; }); }, sync: syncSheet, scan: scanNow, iam: v => joinAs(v),
-  stopscan: () => scanOff?.(), tag: tagSheet, dotag: v => { const t = { id: rid(), target: v, t: now() }; if (ctx.out > 0) return toast('אי אפשר לתפוס מחוץ לזון'); me.tags.push(t); closeSheet(); push(); save(); tick(); if (!sim && (!links || !fresh(P.get(v) || {}))) toast(`אין חיבור ביניכם: תגיד ל${P.get(v)?.name} ללחוץ "נתפסתי"`, '', 7000); },
+  stopscan: () => scanOff?.(), tag: tagSheet, dotag: v => { if (emg) return toast('המשחק עצור בגלל חירום'); const t = { id: rid(), target: v, t: now() }; if (ctx.out > 0) return toast('אי אפשר לתפוס מחוץ לזון'); me.tags.push(t); closeSheet(); push(); save(); tick(); if (!sim && (!links || !fresh(P.get(v) || {}))) toast(`אין חיבור ביניכם: תגיד ל${P.get(v)?.name} ללחוץ "נתפסתי"`, '', 7000); },
   untag: v => { const t = me.tags.find(t => t.id === v); if (t) t.un = 1; closeSheet(); push(); save(); toast('בוטל'); }, accept: () => { closeFull(); if (G.cfg.catch === 'infect') { inv = []; SND.siren(); toast('עכשיו אתה צד אותם', 'h'); } }, deny: v => { me.rej.push(v); closeFull(); push(); save(); toast('ההנטר קיבל הודעה. תמשיך לרוץ', 'r'); },
-  selfcatch: () => openSheet(`<h2>מי תפס אותך?</h2><p class="dim">רק אם הוא נגע בך ולא סימן בעצמו.</p><div class="who">${others().filter(p => st[p.id]?.role === 'h').map(p => `<button class="btn" data-a="selfok" data-v="${esc(p.id)}"><span class="av" style="--c:${COLS[p.col % 6] || COLS[0]}">${esc((p.name || '?')[0])}</span>${esc(p.name)}</button>`).join('')}</div><button class="btn w" data-a="closesheet">אף אחד, אני עדיין רץ</button>`), selfok: v => { me.self = now(); me.selfBy = v || ''; inv = []; closeSheet(); push(); save(); tick(); },
+  selfcatch: () => openSheet(`<h2>מי תפס אותך?</h2><p class="dim">רק אם הוא נגע בך ולא סימן בעצמו.</p><div class="who">${others().filter(p => st[p.id]?.role === 'h').map(p => `<button class="btn" data-a="selfok" data-v="${esc(p.id)}"><span class="av" style="--c:${COLS[p.col % 6] || COLS[0]}">${esc((p.name || '?')[0])}</span>${esc(p.name)}</button>`).join('')}</div><button class="btn w" data-a="closesheet">אף אחד, אני עדיין רץ</button>`), selfok: v => { if (emg) return toast('המשחק עצור בגלל חירום'); me.self = now(); me.selfBy = v || ''; inv = []; closeSheet(); push(); save(); tick(); },
   power: v => powerSheet(+v), usepower: v => usePower(+v), quittask: quitTask, openar: openAR, grant, late: (v, el) => { setG(x => { x.roles[v] = el.dataset.k; }); closeSheet(); },
-  stop: () => finish({ win: 'r', at: now(), stop: 1 }), again: () => { setG(x => { x.host = me.id; x.phase = 'lobby'; x.over = null; }); S = 'lobby'; closeAll(); over = null; render(); }
+  stop: () => { if (emg) endSOS(); finish({ win: 'r', at: now(), stop: 1 }); }, again: () => { setG(x => { x.host = me.id; x.phase = 'lobby'; x.over = null; }); S = 'lobby'; closeAll(); over = null; render(); }
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || b.disabled || !A[b.dataset.a]) { if (e.target === sheet && !task) closeSheet(); return; } audio(); A[b.dataset.a](b.dataset.v, b); });
 document.addEventListener('input', e => {
@@ -520,7 +557,7 @@ document.addEventListener('input', e => {
 document.addEventListener('change', e => { if (e.target.type === 'range') { e.target.blur(); setG(() => { }); if (S === 'lobby') render(); } });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'cd') A.join(); });
 let holdT; const unhold = () => { clearTimeout(holdT); document.querySelector('.hold.p')?.classList.remove('p'); };
-document.addEventListener('pointerdown', e => { const h = e.target.closest?.('[data-hold]'); if (h) { h.classList.add('p'); holdT = setTimeout(wonTask, 720); } else if (e.target.closest?.('[data-ptt]')) pttDown(); else if (pocket) holdT = setTimeout(() => { buzz(60); closeFull(); }, 1300); });
+document.addEventListener('pointerdown', e => { const h = e.target.closest?.('[data-hold]'); if (h) { h.classList.add('p'); holdT = setTimeout({ done: wonTask, sos: sendSOS, sosend: endSOS }[h.dataset.hold], 720); } else if (e.target.closest?.('[data-ptt]')) pttDown(); else if (pocket) holdT = setTimeout(() => { buzz(60); closeFull(); }, 1300); });
 for (const k of ['pointerup', 'pointercancel']) document.addEventListener(k, () => { unhold(); pttUp(); }); document.addEventListener('contextmenu', e => { if (e.target.id !== 'nm' && e.target.id !== 'cd') e.preventDefault(); });
 addEventListener('beforeunload', save);
 
@@ -532,4 +569,4 @@ if (navigator.serviceWorker) navigator.serviceWorker.register('sw.js').then(r =>
 requestAnimationFrame(frame); render();
 const inC = location.hash.slice(1).toUpperCase(); if (/^[A-Z0-9]{8}$/.test(inC)) { draft = inC; if (store.get('code') === inC && me.name) enter(inC); else render(); }
 if (document.fonts) document.fonts.load('700 20px Karantina').catch(() => { });
-if (['localhost', '127.0.0.1'].includes(location.hostname)) window.__mz = { get s() { return { S, G, me, st, ctx, inv, task, cam, P, over, links }; }, C, A, gotQR, packQR, bigQR, hasRadio: () => hasRadio(), talkers, inv: k => inv.push({ k, id: rid() }), set sim(v) { sim = v; } };
+if (['localhost', '127.0.0.1'].includes(location.hostname)) window.__mz = { L, get s() { return { S, G, me, st, ctx, inv, task, cam, P, over, links }; }, C, A, gotQR, packQR, bigQR, hasRadio: () => hasRadio(), talkers, inv: k => inv.push({ k, id: rid() }), set sim(v) { sim = v; } };

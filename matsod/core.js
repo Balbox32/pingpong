@@ -86,7 +86,7 @@ export const powerFor = (sp, role, chaos, offline, radios = true) => {
 };
 
 export const times = G => {
-  const c = G.cfg, h0 = G.t0 + c.hide * 1000, iv = c.interval * 1000;
+  const c = G.cfg, h0 = G.t0 + (G.pz || 0) + c.hide * 1000, iv = c.interval * 1000;
   return { h0, iv, sd: Math.min(60000, iv * .25), end: h0 + (c.shrinks + 1) * iv };
 };
 const zc = new Map();
