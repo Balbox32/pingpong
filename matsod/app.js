@@ -19,7 +19,7 @@ const I = {
 const ic = k => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${I[k]}"/></svg>`;
 
 /* ---------- state ---------- */
-let saved = false, S = 'home', G = null, net = null, code = '', off = 0, offs = [], sim = false, joinT = 0, links = 0;
+let saved = false, saveMsg = 'שומר את המשחק בטלפון…', S = 'home', G = null, net = null, code = '', off = 0, offs = [], sim = false, joinT = 0, links = 0;
 const me = { id: store.get('id') || rid(), name: store.get('name') || '', col: store.get('col') ?? Math.floor(Math.random() * 6), ok: {} };
 store.set('id', me.id); store.set('col', me.col);
 const P = new Map([[me.id, me]]), now = () => Date.now() - off, host = () => G?.host === me.id;
@@ -158,7 +158,7 @@ function render() {
     <div class="cols" role="group" aria-label="הצבע שלך">${COLS.map((c, i) => `<button data-a="col" data-v="${i}" style="--c:${c}" aria-label="צבע ${i + 1}" aria-pressed="${i === me.col}"></button>`).join('')}</div>
     <button class="btn hot big" data-a="create">פתח לובי</button>
     <div class="join"><input class="in" id="cd" maxlength="9" placeholder="קוד לובי" value="${esc(draft || last || '')}" autocomplete="off" autocapitalize="characters" aria-label="קוד לובי"><button class="btn w" data-a="join">הצטרף</button></div>
-    <div class="two"><button class="link" data-a="practice">תרגול מול בוטים</button><button class="link" data-a="scan">אין לי אינטרנט</button></div><small class="osm ${saved ? 'y' : ''}" dir="rtl" style="direction:rtl">${saved ? 'המשחק שמור בטלפון ונפתח גם בלי אינטרנט' : 'שומר את המשחק בטלפון…'}</small><small class="osm">מפה: © OpenStreetMap contributors</small></div>`; return;
+    <div class="two"><button class="link" data-a="practice">תרגול מול בוטים</button><button class="link" data-a="scan">אין לי אינטרנט</button></div><small class="osm ${saved ? 'y' : ''}" dir="rtl" style="direction:rtl">${saveMsg}</small><small class="osm">מפה: © OpenStreetMap contributors</small></div>`; return;
   }
   if (S === 'wait') { const long = Date.now() - joinT > 12000; ui.innerHTML = `<div class="home"><h1 style="color:var(--ink);text-shadow:none">${esc(code)}</h1><p class="sub">${!links ? 'מתחבר לרשת…' : long ? 'אין אף אחד בלובי הזה. תבדקו שהקוד נכון ושהטלפון של המארח פתוח על המשחק.' : 'מחפש את הלובי…'}</p><button class="btn" data-a="leave">חזרה</button></div>`; if (!long) setTimeout(() => S === 'wait' && render(), 3000); return; }
   if (S === 'lobby') return lobby(); if (S === 'edit') return edit(); if (S === 'play') drawHud();
@@ -526,7 +526,8 @@ addEventListener('beforeunload', save);
 setInterval(() => tick(), 250);
 setInterval(() => { if (!net || sim) return; push(); if (host() && (push.n = (push.n || 0) + 1) % 3 === 0) pushG(); save(); if (S === 'lobby') { const k = ps().filter(fresh).map(p => p.id).join() + links; if (k !== push.k) { push.k = k; render(); } } }, 1500);
 setInterval(gossip, 20000);
-if (navigator.serviceWorker) navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(() => { saved = true; navigator.storage?.persist?.(); if (S === 'home' && !document.activeElement?.matches?.('input')) render(); else { const o = document.querySelector('.home .osm'); if (o) { o.textContent = 'המשחק שמור בטלפון ונפתח גם בלי אינטרנט'; o.classList.add('y'); } } }).catch(() => { });
+const showSaved = () => { const o = document.querySelector('.home .osm'); if (o) { o.textContent = saveMsg; o.classList.toggle('y', saved); } }, noSave = () => { if (saved) return; saveMsg = 'לא נשמר בטלפון. בלי אינטרנט אל תסגור ואל תרענן את הדף'; import('./ar.js').catch(() => { }); showSaved(); };
+if (navigator.serviceWorker) navigator.serviceWorker.register('sw.js').then(r => { const w = r.installing; w?.addEventListener('statechange', () => { if (w.state === 'redundant' && !r.active) noSave(); }); return navigator.serviceWorker.ready; }).then(() => { saved = true; saveMsg = 'המשחק שמור בטלפון ונפתח גם בלי אינטרנט'; navigator.storage?.persist?.(); showSaved(); }).catch(noSave); else noSave();
 requestAnimationFrame(frame); render();
 const inC = location.hash.slice(1).toUpperCase(); if (/^[A-Z0-9]{8}$/.test(inC)) { draft = inC; if (store.get('code') === inC && me.name) enter(inC); else render(); }
 if (document.fonts) document.fonts.load('700 20px Karantina').catch(() => { });

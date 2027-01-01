@@ -1,10 +1,10 @@
 // Keeps the whole game on the phone, so it opens and runs with no internet.
-const V = 'matsod-2', F = ['index.html', 'style.css', 'app.js', 'core.js', 'net.js', 'ar.js', 'voice.js', 'c1.webp', 'vendor/three.module.min.js', 'vendor/three.core.min.js', 'vendor/qrcode.js', 'vendor/jsQR.js', 'vendor/karantina-hebrew-700-normal.woff2', 'vendor/karantina-latin-700-normal.woff2', 'vendor/rubik-hebrew-wght-normal.woff2', 'vendor/rubik-latin-wght-normal.woff2'];
+const V = 'matsod-3', F = ['index.html', 'style.css', 'app.js', 'core.js', 'net.js', 'ar.js', 'voice.js', 'c1.webp', 'vendor/three.module.min.js', 'vendor/three.core.min.js', 'vendor/qrcode.js', 'vendor/jsQR.js', 'vendor/karantina-hebrew-700-normal.woff2', 'vendor/karantina-latin-700-normal.woff2', 'vendor/rubik-hebrew-wght-normal.woff2', 'vendor/rubik-latin-wght-normal.woff2'];
 const key = f => new URL(f, registration.scope).href, NAME = V + registration.scope;
 self.addEventListener('install', e => e.waitUntil((async () => {
   const c = await caches.open(NAME);
   await Promise.all(F.map(async f => {
-    const r = await fetch(key(f), { cache: 'reload', credentials: 'include' }); if (!r.ok) throw Error(f);
+    const r = await fetch(key(f), { cache: 'reload' }); if (!r.ok) throw Error(f);
     const b = await r.blob(); if (f === 'index.html' && !(await b.text()).includes('id="hud"')) throw Error('notice page'); // the host's "open the page" notice is not the game
     await c.put(key(f), new Response(b, { headers: { 'content-type': r.headers.get('content-type') || b.type } }));
   })); self.skipWaiting();
