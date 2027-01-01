@@ -40,7 +40,7 @@ body[data-s=play] #ui,body[data-s=end] #ui{display:none}
 body[data-s=lobby] #map{opacity:.0}
 .lob{max-width:560px;margin:auto;padding:calc(14px + var(--st)) 16px calc(110px + var(--sb));display:grid;gap:22px}
 .code{display:grid;grid-template-columns:1fr 132px;gap:14px;align-items:center;background:var(--h);color:#fff;margin:calc(-14px - var(--st)) -16px 0;padding:calc(18px + var(--st)) 20px 20px}
-.code b{font:700 62px/.8 Karantina,sans-serif;letter-spacing:.03em;white-space:nowrap;direction:ltr;display:block;margin:8px 0 14px;text-align:right}
+.code b{font:700 min(13vw,54px)/.9 Karantina,sans-serif;letter-spacing:.03em;white-space:nowrap;direction:ltr;display:block;margin:8px 0 14px;text-align:right}
 .code .qr{background:#fff;border-radius:12px;padding:8px;line-height:0}.code .qr svg{width:100%;height:auto}
 .code .row{display:flex;gap:8px}.code .row .btn{min-height:46px;font-size:16px;padding:6px 12px;background:#0a2224;flex:1}
 .lob h2{font-size:34px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:baseline}.lob h2 small{font:500 15px Rubik;color:var(--dim)}
@@ -122,3 +122,4 @@ body:not([data-s=play]) #toasts{inset:calc(14px + var(--st)) 12px auto}
 .bigqr{background:#fff;border-radius:16px;padding:10px;line-height:0}.bigqr svg{width:100%;height:auto;max-height:54vh}
 #full.scan{background:#0a2224;color:#fff}.cam{border-radius:22px;overflow:hidden;aspect-ratio:1;background:#000}.cam video{width:100%;height:100%;object-fit:cover}
 @media(max-height:700px){.hasrad .side{bottom:300px}}
+.nonet{text-align:center;font-size:15px;margin-top:8px!important}.home .btn svg{width:24px;height:24px}
