@@ -1,0 +1,1 @@
+{"type":"minecraft:crafting_shaped","category":"misc","key":{"G":"minecraft:gold_ingot","O":"endupdate:void_opal","S":"endupdate:stellarite_ingot","A":"endupdate:sunamber"},"pattern":[" GO"," SG","A  "],"result":{"count":1,"id":"endupdate:celestial_key"}}

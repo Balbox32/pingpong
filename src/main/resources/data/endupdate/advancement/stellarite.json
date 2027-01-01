@@ -1,0 +1,1 @@
+{"criteria":{"done":{"trigger":"minecraft:inventory_changed","conditions":{"items":[{"items":"endupdate:raw_stellarite"}]}}},"display":{"icon":{"count":1,"id":"endupdate:raw_stellarite"},"title":{"translate":"advancement.endupdate.stellarite"},"description":{"translate":"advancement.endupdate.stellarite.desc"},"frame":"task"},"parent":"endupdate:root","requirements":[["done"]]}

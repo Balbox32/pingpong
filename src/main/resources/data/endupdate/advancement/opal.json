@@ -1,0 +1,1 @@
+{"criteria":{"done":{"trigger":"minecraft:inventory_changed","conditions":{"items":[{"items":"endupdate:void_opal"}]}}},"display":{"icon":{"count":1,"id":"endupdate:void_opal"},"title":{"translate":"advancement.endupdate.opal"},"description":{"translate":"advancement.endupdate.opal.desc"},"frame":"task"},"parent":"endupdate:stellarite","requirements":[["done"]]}

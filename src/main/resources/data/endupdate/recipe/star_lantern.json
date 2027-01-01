@@ -1,0 +1,1 @@
+{"type":"minecraft:crafting_shaped","category":"building","key":{"G":"minecraft:gold_nugget","D":"endupdate:lumoth_dust","S":"endupdate:starglass"},"pattern":["GDG","DSD","GDG"],"result":{"count":4,"id":"endupdate:star_lantern"}}

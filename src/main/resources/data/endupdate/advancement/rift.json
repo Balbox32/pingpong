@@ -1,0 +1,1 @@
+{"criteria":{"done":{"trigger":"minecraft:inventory_changed","conditions":{"items":[{"items":"endupdate:riftblade"}]}}},"display":{"icon":{"count":1,"id":"endupdate:riftblade"},"title":{"translate":"advancement.endupdate.rift"},"description":{"translate":"advancement.endupdate.rift.desc"},"frame":"task"},"parent":"endupdate:opal","requirements":[["done"]]}

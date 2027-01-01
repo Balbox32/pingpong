@@ -1,0 +1,1 @@
+{"criteria":{"done":{"trigger":"minecraft:inventory_changed","conditions":{"items":[{"items":"endupdate:celestial_key"}]}}},"display":{"icon":{"count":1,"id":"endupdate:celestial_key"},"title":{"translate":"advancement.endupdate.key"},"description":{"translate":"advancement.endupdate.key.desc"},"frame":"task"},"parent":"endupdate:observatory","requirements":[["done"]]}

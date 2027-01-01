@@ -1,0 +1,265 @@
+{
+ "rift_dash": {
+  "sounds": [
+   {
+    "name": "endupdate:rift_dash"
+   }
+  ],
+  "subtitle": "subtitles.endupdate.rift_dash"
+ },
+ "star_call": {
+  "sounds": [
+   {
+    "name": "endupdate:star_call"
+   }
+  ],
+  "subtitle": "subtitles.endupdate.star_call"
+ },
+ "star_impact": {
+  "sounds": [
+   {
+    "name": "endupdate:star_impact1",
+    "attenuation_distance": 40
+   },
+   {
+    "name": "endupdate:star_impact2",
+    "attenuation_distance": 40
+   }
+  ],
+  "subtitle": "subtitles.endupdate.star_impact"
+ },
+ "ring_throw": {
+  "sounds": [
+   {
+    "name": "endupdate:ring_throw"
+   }
+  ],
+  "subtitle": "subtitles.endupdate.ring_throw"
+ },
+ "prism_shot": {
+  "sounds": [
+   {
+    "name": "endupdate:prism_shot"
+   }
+  ],
+  "subtitle": "subtitles.endupdate.prism_shot"
+ },
+ "singularity": {
+  "sounds": [
+   {
+    "name": "endupdate:singularity",
+    "attenuation_distance": 40
+   }
+  ],
+  "subtitle": "subtitles.endupdate.singularity"
+ },
+ "nova": {
+  "sounds": [
+   {
+    "name": "endupdate:nova",
+    "attenuation_distance": 48
+   }
+  ],
+  "subtitle": "subtitles.endupdate.nova"
+ },
+ "updraft": {
+  "sounds": [
+   {
+    "name": "endupdate:updraft"
+   }
+  ],
+  "subtitle": "subtitles.endupdate.updraft"
+ },
+ "void_grace": {
+  "sounds": [
+   {
+    "name": "endupdate:void_grace"
+   }
+  ],
+  "subtitle": "subtitles.endupdate.void_grace"
+ },
+ "skyray_song": {
+  "sounds": [
+   {
+    "name": "endupdate:skyray_song1",
+    "attenuation_distance": 40
+   },
+   {
+    "name": "endupdate:skyray_song2",
+    "attenuation_distance": 40
+   },
+   {
+    "name": "endupdate:skyray_song3",
+    "attenuation_distance": 40
+   }
+  ],
+  "subtitle": "subtitles.endupdate.skyray_song"
+ },
+ "jelly": {
+  "sounds": [
+   {
+    "name": "endupdate:jelly1"
+   },
+   {
+    "name": "endupdate:jelly2"
+   }
+  ],
+  "subtitle": "subtitles.endupdate.jelly"
+ },
+ "lumoth": {
+  "sounds": [
+   {
+    "name": "endupdate:lumoth1"
+   },
+   {
+    "name": "endupdate:lumoth2"
+   }
+  ],
+  "subtitle": "subtitles.endupdate.lumoth"
+ },
+ "hart": {
+  "sounds": [
+   {
+    "name": "endupdate:hart1"
+   },
+   {
+    "name": "endupdate:hart2"
+   }
+  ],
+  "subtitle": "subtitles.endupdate.hart"
+ },
+ "shard": {
+  "sounds": [
+   {
+    "name": "endupdate:shard1"
+   },
+   {
+    "name": "endupdate:shard2"
+   },
+   {
+    "name": "endupdate:shard3"
+   }
+  ],
+  "subtitle": "subtitles.endupdate.shard"
+ },
+ "stalker": {
+  "sounds": [
+   {
+    "name": "endupdate:stalker1"
+   },
+   {
+    "name": "endupdate:stalker2"
+   }
+  ],
+  "subtitle": "subtitles.endupdate.stalker"
+ },
+ "sentinel": {
+  "sounds": [
+   {
+    "name": "endupdate:sentinel1"
+   },
+   {
+    "name": "endupdate:sentinel2"
+   }
+  ],
+  "subtitle": "subtitles.endupdate.sentinel"
+ },
+ "soft_hurt": {
+  "sounds": [
+   {
+    "name": "endupdate:soft_hurt1"
+   },
+   {
+    "name": "endupdate:soft_hurt2"
+   }
+  ],
+  "subtitle": "subtitles.endupdate.soft_hurt"
+ },
+ "astronomer_voice": {
+  "sounds": [
+   {
+    "name": "endupdate:astronomer_voice1",
+    "attenuation_distance": 48
+   },
+   {
+    "name": "endupdate:astronomer_voice2",
+    "attenuation_distance": 48
+   },
+   {
+    "name": "endupdate:astronomer_voice3",
+    "attenuation_distance": 48
+   }
+  ],
+  "subtitle": "subtitles.endupdate.astronomer_voice"
+ },
+ "astronomer_hurt": {
+  "sounds": [
+   {
+    "name": "endupdate:astronomer_hurt1"
+   },
+   {
+    "name": "endupdate:astronomer_hurt2"
+   }
+  ],
+  "subtitle": "subtitles.endupdate.astronomer_hurt"
+ },
+ "astronomer_death": {
+  "sounds": [
+   {
+    "name": "endupdate:astronomer_death",
+    "attenuation_distance": 64
+   }
+  ],
+  "subtitle": "subtitles.endupdate.astronomer_death"
+ },
+ "music.grove": {
+  "sounds": [
+   {
+    "name": "endupdate:music/grove",
+    "stream": true
+   }
+  ]
+ },
+ "music.steppe": {
+  "sounds": [
+   {
+    "name": "endupdate:music/steppe",
+    "stream": true
+   }
+  ]
+ },
+ "music.prism": {
+  "sounds": [
+   {
+    "name": "endupdate:music/prism",
+    "stream": true
+   }
+  ]
+ },
+ "music.inkfen": {
+  "sounds": [
+   {
+    "name": "endupdate:music/inkfen",
+    "stream": true
+   }
+  ]
+ },
+ "music.reef": {
+  "sounds": [
+   {
+    "name": "endupdate:music/reef",
+    "stream": true
+   }
+  ]
+ },
+ "boss_theme": {
+  "sounds": [
+   {
+    "name": "endupdate:music/boss_theme",
+    "stream": true,
+    "attenuation_distance": 96
+   }
+  ],
+  "subtitle": "subtitles.endupdate.boss_theme"
+ }
+}

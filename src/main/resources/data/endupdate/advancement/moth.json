@@ -1,0 +1,1 @@
+{"criteria":{"done":{"trigger":"minecraft:inventory_changed","conditions":{"items":[{"items":"endupdate:lumoth_dust"}]}}},"display":{"icon":{"count":1,"id":"endupdate:lumoth_dust"},"title":{"translate":"advancement.endupdate.moth"},"description":{"translate":"advancement.endupdate.moth.desc"},"frame":"task"},"parent":"endupdate:awake","requirements":[["done"]]}

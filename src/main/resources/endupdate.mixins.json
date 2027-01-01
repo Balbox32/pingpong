@@ -1,0 +1,1 @@
+{"required":true,"package":"endupdate.mixin","compatibilityLevel":"JAVA_21","mixins":["TheEndBiomeSourceMixin"],"injectors":{"defaultRequire":1}}
