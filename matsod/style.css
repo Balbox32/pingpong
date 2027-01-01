@@ -136,3 +136,4 @@ body:not([data-s=play]) #toasts{inset:calc(14px + var(--st)) 12px auto}
 .tel{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tel a{background:#fff;color:#8f1502;text-decoration:none;border-radius:14px;padding:9px 4px;font-weight:700;font-size:15px}.tel b{display:block;font:700 34px/1 Karantina,Rubik}
 @media(max-height:700px){.hasrad .sosbtn{bottom:300px}.sosbtn{bottom:226px}}
 [dir=ltr] #full.sos h1{font-size:min(22vw,100px)}
+.badfx{background:#c81e04!important;color:#fff}.badfx b{color:#fff!important}#full.sos .ptt{background:#fff;color:#0a2224}#full.sos .ptt.on{background:#0a2224;color:#fff}#full.sos .ptt.in{background:#5ff0b8}

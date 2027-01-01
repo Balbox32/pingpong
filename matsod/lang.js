@@ -381,7 +381,36 @@ QR למי שבלי אינטרנט|QR for players without internet
 מד״א|Ambulance
 משטרה|Police
 כיבוי אש|Fire
-כולם|Everyone`;
+כולם|Everyone
+גלאי|Detector
+מצפצף מהר יותר ככל שראנר קרוב יותר|Beeps faster the closer a runner is
+חסימת קשר|Radio block
+הקשר של הראנרים מת לזמן קצר|The runners' radio goes dead for a while
+נעילה|Lockdown
+הראנרים לא יכולים להפעיל פאוור-אפים|Runners can't use power-ups
+עקבות|Footprints
+רואים איפה כל ראנר עבר בדקה האחרונה|See where every runner went in the last minute
+הצצה|Peek
+תמונה אחת של איפה כל ההנטרים עכשיו|One picture of where every hunter is right now
+החשכה|Blackout
+המפה של כל ההנטרים נעלמת|Every hunter's map goes dark
+מראה|Mirror
+בכל פעם שההנטרים חושפים אתכם, גם אתם רואים אותם|Whenever the hunters reveal you, you see them too
+מסך עשן|Smokescreen
+אי אפשר לחשוף אף ראנר על המפה|No runner can be revealed on the map
+שחרור|Jailbreak
+הראנר האחרון שנתפס חוזר להיות ראנר|The last runner caught becomes a runner again
+דבר עם כולם: לחץ והחזק|Talk to everyone: press and hold
+הקשר חסום|Radio blocked
+ההנטרים חסמו את הקשר|The hunters blocked the radio
+ההנטרים נעלו לכם את הפאוור-אפים|The hunters locked your power-ups
+ההנטרים חסמו לכם את הקשר|The hunters blocked your radio
+הפאוור-אפים נעולים כרגע|Power-ups are locked right now
+אף ראנר לא נתפס עדיין. תשמור אותו|No runner has been caught yet. Keep it
+שוחררת! אתה שוב ראנר. 15 שניות לברוח|You're free! You're a runner again. 15 seconds to run
+שוחרר וחזר לרוץ|was freed and is running again
+נעולים|Locked
+קשר חסום|Radio blocked`;
 const M = new Map(D.split('\n').map(l => { const i = l.indexOf('|'); return [l.slice(0, i), l.slice(i + 1)]; }));
 const HE = /[\u05d0-\u05ea]/, RX = new RegExp('(?<![\\u05d0-\\u05ea])(?:' + [...M.keys()].sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&')).join('|') + ')(?![\\u05d0-\\u05ea])', 'g');
 let lang = 'he'; try { lang = JSON.parse(localStorage.mz_lang || '"he"'); } catch { }

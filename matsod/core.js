@@ -65,9 +65,18 @@ export const POWERS = {
   hcompass: { n: 'חוש ציד', d: 'חץ ומרחק אל הראנר הכי קרוב', dur: 30, tier: 1, who: 'h', i: 'compass' },
   snap: { n: 'צילום לוויין', d: 'תמונה אחת של איפה כל הראנרים עכשיו', dur: 25, tier: 1, who: 'h', i: 'snap' },
   jam: { n: 'שיבוש', d: 'המפה של כל הראנרים נעלמת', dur: 40, tier: 2, who: 'h', i: 'jam' },
+  beeper: { n: 'גלאי', d: 'מצפצף מהר יותר ככל שראנר קרוב יותר', dur: 60, tier: 1, who: 'h', i: 'wave' },
+  silence: { n: 'חסימת קשר', d: 'הקשר של הראנרים מת לזמן קצר', dur: 60, tier: 1, who: 'h', i: 'mute' },
+  lock: { n: 'נעילה', d: 'הראנרים לא יכולים להפעיל פאוור-אפים', dur: 50, tier: 2, who: 'h', i: 'lock' },
+  trail: { n: 'עקבות', d: 'רואים איפה כל ראנר עבר בדקה האחרונה', dur: 35, tier: 2, who: 'h', i: 'steps' },
   tap: { n: 'האזנת סתר', d: 'שומעים את מכשירי הקשר של הראנרים, והם לא יודעים', dur: 75, tier: 2, who: 'h', i: 'ear' },
   tracker: { n: 'גשש', d: 'עוקב אחרי הראנר הכי קרוב', dur: 45, tier: 2, who: 'h', i: 'target' },
   heagle: { n: 'עין הנץ', d: 'כל הראנרים חיים על המפה', dur: 30, tier: 3, who: 'h', i: 'eye' },
+  peek: { n: 'הצצה', d: 'תמונה אחת של איפה כל ההנטרים עכשיו', dur: 25, tier: 1, who: 'r', i: 'snap' },
+  rjam: { n: 'החשכה', d: 'המפה של כל ההנטרים נעלמת', dur: 30, tier: 2, who: 'r', i: 'jam' },
+  mirror: { n: 'מראה', d: 'בכל פעם שההנטרים חושפים אתכם, גם אתם רואים אותם', dur: 180, tier: 2, who: 'r', i: 'mirror' },
+  smoke: { n: 'מסך עשן', d: 'אי אפשר לחשוף אף ראנר על המפה', dur: 45, tier: 3, who: 'r', i: 'smoke' },
+  free: { n: 'שחרור', d: 'הראנר האחרון שנתפס חוזר להיות ראנר', dur: 5, tier: 3, who: 'r', i: 'key' },
   rcompass: { n: 'חוש סכנה', d: 'חץ ומרחק אל ההנטר הכי קרוב', dur: 45, tier: 1, who: 'r', i: 'compass' },
   ghost: { n: 'הסוואה', d: 'אי אפשר לחשוף אותך על המפה', dur: 90, tier: 2, who: 'r', i: 'ghost' },
   decoy: { n: 'פיתיון', d: 'כשחושפים אותך, הנקודה שלך במקום אחר', dur: 120, tier: 2, who: 'r', i: 'decoy' },
@@ -79,7 +88,7 @@ export const POWERS = {
 };
 // A phone with no internet only gets power-ups that work on that phone alone.
 export const powerFor = (sp, role, chaos, offline, radios = true) => {
-  const mine = Object.keys(POWERS).filter(k => (POWERS[k].who === role || POWERS[k].who === 'b') && (radios || k !== 'tap'));
+  const mine = Object.keys(POWERS).filter(k => (POWERS[k].who === role || POWERS[k].who === 'b') && (radios || k !== 'tap' && k !== 'silence'));
   let all = mine.filter(k => chaos || POWERS[k].tier === sp.tier);
   if (offline) { all = all.filter(k => POWERS[k].local); if (!all.length) all = mine.filter(k => POWERS[k].local); }
   return all[Math.floor(sp.pr * all.length)];
@@ -145,16 +154,18 @@ export const teamFx = (ps, st, role, k, now) => { for (const p of ps) { if (st[p
 // Who is what right now. Later reading of the same docs always gives the same result.
 export function status(G, ps, now) {
   const out = {}, by = {}; for (const p of ps) by[p.id] = p;
-  for (const id in G.roles) out[id] = { role: G.roles[id], start: G.roles[id], at: 0, by: null, saves: [] };
+  for (const id in G.roles) out[id] = { role: G.roles[id], start: G.roles[id], at: 0, by: null, saves: [], freed: [] };
   const ev = [];
   for (const p of ps) {
     for (const t of p.tags || []) if (!t.un) ev.push({ ...t, from: p.id });
+    for (const f of p.fx || []) if (f.k === 'free' && f.target) ev.push({ id: f.id, target: f.target, t: f.t, free: 1 });
     if (p.self) ev.push({ id: 's' + p.id, target: p.id, t: p.self, from: null, by: p.selfBy || null, why: 'self' });
     if (p.dead) ev.push({ id: 'd' + p.id, target: p.id, t: p.dead, from: null, why: 'zone' });
   }
   ev.sort((a, b) => a.t - b.t || (a.id < b.id ? -1 : 1));
   for (const e of ev) {
     const s = out[e.target], p = by[e.target];
+    if (e.free) { if (s && s.start === 'r' && s.role !== 'r' && e.t <= now) { s.role = 'r'; s.at = 0; s.by = null; s.tag = s.why = ''; s.freed.push(e.t); s.saves.push(e.t); } continue; }
     if (!s || s.role !== 'r' || e.t > now || (p?.rej || []).includes(e.id)) continue;
     if (e.from) {
       if (s.saves.some(v => e.t - v < 15000)) continue;
@@ -172,6 +183,7 @@ export function outcome(G, st, now) {
 }
 export const outside = (p, z) => p && p.lat ? Math.max(0, dist(p, z) - z.r - Math.min(p.acc || 0, 12)) : 0;
 
+export const hiddenR = (ps, st, p, now) => !!(fxOn(p, 'ghost', now) || teamFx(ps, st, 'r', 'smoke', now));
 // What a viewer may see of a target: null, or {lat,lng,why}
 export function seen(G, ps, st, me, p, now, snaps) {
   const a = st[me.id]?.role, b = st[p.id]?.role; if (!p.lat || !b || b === 'x') return null;
@@ -180,12 +192,16 @@ export function seen(G, ps, st, me, p, now, snaps) {
   if (p.doing?.tier === 3) return at('task');
   if (p.outSince && now - p.outSince > 15000) return at('zone');
   if (b === 'r') {
-    if (fxOn(p, 'ghost', now)) return null;
+    if (hiddenR(ps, st, p, now)) return null;
     const d = fxOn(p, 'decoy', now), q = d?.pos || p, T = times(G), z = zoneAt(G, now);
     if (teamFx(ps, st, 'h', 'heagle', now)) return at('eagle', q);
     const tr = teamFx(ps, st, 'h', 'tracker', now); if (tr?.target === p.id) return at('tracker', q);
     if (G.cfg.ping && z.k > 0 && now - (T.h0 + z.k * T.iv) < 10000) return at('ping', q);
     const sn = teamFx(ps, st, 'h', 'snap', now), s = sn && snaps?.[sn.id]?.[p.id]; if (s) return at('snap', s);
-  } else if (teamFx(ps, st, 'r', 'reagle', now)) return at('eagle');
+  } else {
+    if (teamFx(ps, st, 'r', 'reagle', now)) return at('eagle');
+    if (teamFx(ps, st, 'r', 'mirror', now) && ['heagle', 'snap', 'tracker', 'trail'].some(k => teamFx(ps, st, 'h', k, now))) return at('mirror');
+    const sn = teamFx(ps, st, 'r', 'peek', now), s = sn && snaps?.[sn.id]?.[p.id]; if (s) return at('snap', s);
+  }
   return null;
 }
