@@ -1,19 +1,19 @@
 // Lobby transport: encrypted messages over several public MQTT brokers at once.
 // Any one of them being up is enough. Nothing is stored on them.
 const te = new TextEncoder(), td = new TextDecoder();
-const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
+const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt', 'wss://public:public@public.cloud.shiftr.io/mqtt'];
 const str = s => { const b = te.encode(s); return [b.length >> 8, b.length & 255, ...b]; };
 const len = n => { const o = []; do { let b = n % 128; n = n / 128 | 0; if (n) b |= 128; o.push(b); } while (n); return o; };
 const pkt = (t, body) => { const l = len(body.length), u = new Uint8Array(1 + l.length + body.length); u[0] = t; u.set(l, 1); u.set(body, 1 + l.length); return u; };
 
 class Mqtt {
-  constructor(url, topic, onData, onState) { Object.assign(this, { url, topic, onData, onState, up: false, wait: 800 }); this.open(); }
+  constructor(addr, topic, onData, onState) { const m = addr.match(/^(wss?:\/\/)(?:([^:@/]+):([^@/]+)@)?(.+)$/); Object.assign(this, { url: m[1] + m[4], user: m[2], pass: m[3], topic, onData, onState, up: false, wait: 800 }); this.open(); }
   open() {
     if (this.dead) return; clearTimeout(this.rt);
     let ws; try { ws = new WebSocket(this.url, 'mqtt'); } catch { return this.retry(); }
     this.ws = ws; ws.binaryType = 'arraybuffer'; this.buf = new Uint8Array(0); this.pong = Date.now();
     const kill = setTimeout(() => { if (!this.up && this.ws === ws) ws.close(); }, 9000);
-    ws.onopen = () => ws.send(pkt(0x10, [...str('MQTT'), 4, 2, 0, 40, ...str('mz' + crypto.randomUUID().slice(0, 18))]));
+    ws.onopen = () => ws.send(pkt(0x10, [...str('MQTT'), 4, this.user ? 0xC2 : 2, 0, 40, ...str('mz' + crypto.randomUUID().slice(0, 18)), ...(this.user ? [...str(this.user), ...str(this.pass)] : [])]));
     ws.onmessage = e => { if (this.ws === ws) this.read(new Uint8Array(e.data)); };
     ws.onclose = ws.onerror = () => { clearTimeout(kill); if (this.ws !== ws) return; this.ws = null; clearInterval(this.pi); if (this.up) { this.up = false; this.onState(); } this.retry(); };
   }
