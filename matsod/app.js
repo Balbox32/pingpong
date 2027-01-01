@@ -18,7 +18,7 @@ const ic = k => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="
 /* ---------- state ---------- */
 let S = 'home', G = null, net = null, code = '', off = 0, offs = [], sim = false, joinT = 0, links = 0;
 const me = { id: store.get('id') || rid(), name: store.get('name') || '', col: store.get('col') ?? Math.floor(Math.random() * 6), ok: {} };
-store.set('id', me.id);
+store.set('id', me.id); store.set('col', me.col);
 const P = new Map([[me.id, me]]), now = () => Date.now() - off, host = () => G?.host === me.id;
 const fresh = p => p.id === me.id || p.bot || Date.now() - (p._at || 0) < 15000;
 const ps = () => [...P.values()].map(p => !G || p.round === G.seed ? p : { ...p, tags: [], fx: [], rej: [], done: [], doing: null, self: 0, dead: 0, outSince: 0 });
