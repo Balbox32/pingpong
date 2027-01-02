@@ -226,7 +226,7 @@ const D = `מיני-פיץ׳|Mini pitch
 אין קליטה בלי אינטרנט|No signal without internet
 לחץ והחזק כדי לדבר|Press and hold to talk
 מכשיר הקשר שלך|Your radio
-נעלם בעוד|Gone in
+, נעלם בעוד|, gone in
 קח|Take
 אין קליטה: מכשיר הקשר צריך אינטרנט|No signal: the radio needs internet
 אין גישה למיקרופון. תאשר אותו בהגדרות האתר|No microphone access. Allow it in the site settings
