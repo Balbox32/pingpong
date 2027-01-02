@@ -427,7 +427,36 @@ QR למי שבלי אינטרנט|QR for players without internet
 אני בסדר|I'm OK
 אני צריך עזרה|I need help
 מגיע עוד רגע|Almost there
-חכו לי|Wait for me`;
+חכו לי|Wait for me
+אזעקה! כולם למרחב מוגן|Siren! Everyone to shelter
+אזעקה|Siren
+היכנס עכשיו לבניין הכי קרוב. לא לאתר בנייה.|Get into the nearest building now. Not a construction site.
+לך לחדר מדרגות פנימי בלי חלונות ושב על המדרגות, עם שתי קומות לפחות מעליך. לא בכניסה לבניין.|Go to an inner stairwell with no windows and sit on the stairs, with at least two floors above you. Not in the entrance.
+אין בניין שאפשר להגיע אליו? שכב על הקרקע והגן על הראש עם הידיים.|No building you can reach? Lie on the ground and protect your head with your hands.
+לא יוצאים עד שפיקוד העורף מודיע שמותר.|Stay until Home Front Command says you can leave.
+פיקוד העורף|Home Front Command
+לחץ והחזק: פיקוד העורף אישר לצאת|Press and hold: Home Front Command cleared us
+אתה מסומן כמוגן. תישאר שם.|You're marked as safe. Stay there.
+עוד בחוץ? שכב עכשיו והגן על הראש!|Still outside? Lie down now and protect your head!
+רק אם אין בניין קרוב יותר|Only if no building is closer
+אין לך אינטרנט, אז החברים לא קיבלו את זה. תתקשר אליהם כשאתה מוגן.|You have no internet, so your friends didn't get this. Call them once you're safe.
+אני במרחב מוגן|I'm in a protected space
+מוגן|safe
+לא מחובר|not connected
+עוד לא ענה|no answer yet
+אזעקה! היכנס לבניין הקרוב|Siren! Get into the nearest building
+הוסף מרחב מוגן במרכז העיגול|Add a protected space at circle centre
+מחק מרחב מוגן|Delete protected space
+מרחב מוגן|Protected space
+רק מקום שבדקתם: ממ״ד של חבר, מקלט או חדר מדרגות שבטוח פתוח.|Only a place you checked: a friend's safe room, a shelter or a stairwell that is surely open.
+למשל: הבניין של רועי|For example: Roi's building
+שם המקום|Place name
+לפני שיוצאים|Before you go out
+בדקתם עכשיו שפיקוד העורף מתיר להיות בחוץ באזור שלכם.|You checked just now that Home Front Command allows being outside in your area.
+היישומון של פיקוד העורף פעיל ועם צליל. המשחק לא מזהה אזעקות לבד.|The Home Front Command app is on, with sound. The game doesn't detect sirens.
+כל אחד יודע לאיזה בניין הוא רץ אם יש אזעקה. יש לכם בערך דקה.|Everyone knows which building to run to in a siren. You have about a minute.
+הכול נבדק ומותר|All checked and allowed
+לא, לא משחקים היום|No, not playing today`;
 const M = new Map(D.split('\n').map(l => { const i = l.indexOf('|'); return [l.slice(0, i), l.slice(i + 1)]; }));
 const HE = /[\u05d0-\u05ea]/, RX = new RegExp('(?<![\\u05d0-\\u05ea])(?:' + [...M.keys()].sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&')).join('|') + ')(?![\\u05d0-\\u05ea])', 'g');
 let lang = 'he'; try { lang = JSON.parse(localStorage.mz_lang || '"he"'); } catch { }
