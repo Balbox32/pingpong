@@ -321,7 +321,7 @@ function radioHud() {
   hud.classList.toggle('hasrad', !!(live || hasRadio() || emg));
   if (hasRadio() || emg) { put('rad', PTT); pttPaint(); return; }
   if (!live) return put('rad', ''); const d = me.lat ? C.dist(me, q) : null, inn = d != null && d < reach();
-  put('rad', `<button class="near rad ${inn ? 'in' : ''}" data-a="radio" style="--c:#fff"><span class="tk">${ic('radio')}</span><span><b>מכשיר הקשר שלך</b><small>${esc(q.n)}, נעלם בעוד ${mmss(q.until - t)}</small></span>${inn ? '<span class="go">קח</span>' : d == null ? '' : `<span class="mt">${Math.round(d)} מ׳</span>`}</button>`);
+  put('rad', `<button class="near rad ${inn ? 'in' : ''}" data-a="radio" style="--c:#fff"><span class="tk">${ic('radio')}</span><span><b>מכשיר הקשר שלך</b><small>נעלם בעוד ${mmss(q.until - t)}</small></span>${inn ? '<span class="go">קח</span>' : d == null ? '' : `<span class="mt">${Math.round(d)} מ׳</span>`}</button>`);
 }
 function radioIn(from, d) {
   if (!allowed(from, d)) return; const i = d.i, a = d.a;
