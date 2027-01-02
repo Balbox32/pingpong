@@ -142,11 +142,17 @@ export function spawns(G, now) {
   });
   sc.set(key, out); return out;
 }
-// Every runner has a radio waiting at a random station until the zone closes for the first time.
-export function radioOf(G, id) {
+// Spots on the park's lawns and paths (no roads, no yards), where radios are dropped.
+const PARK = '1354,952 1272,922 1392,1002 871,785 783,741 1077,897 657,876 931,785 1406,966 579,765 898,838 799,781 1129,877 620,722 1219,914 1155,924 1072,848 663,785 1317,934 821,811 675,842 615,830 1028,854 835,760 590,687 947,832 1447,963 734,785 747,734 589,806 587,877 628,767 1163,889 584,724 1034,817 685,757 1249,950 1293,963 1188,933 959,865 770,803 975,802 1324,984 1002,876 1252,892 1358,992 864,833 624,865 569,836 1116,915 699,791 641,689 1036,890 647,817 1386,933 1115,845 1429,992 1199,886 654,743 719,754 720,713 900,804'.split(' ').map(p => toLL(...p.split(',').map(Number)));
+// Every runner's radio is dropped near the place where that runner started, until the zone closes for the first time.
+// Runners share one shuffled list and take turns in it, so two phones never pick the same spot, even offline.
+export function radioSpot(G, id, me, old = []) {
   const R = Object.keys(G.roles).filter(k => G.roles[k] === 'r').sort(), i = R.indexOf(id); if (i < 0) return null;
-  const r = rng(G.seed + 'radio'), z = zones(G)[0], ok = G.stations.filter(s => dist(s, z) < z.r - 10).map(s => [r(), s]).sort((a, b) => a[0] - b[0]).map(a => a[1]);
-  return ok.length ? { ...ok[i % ok.length], until: times(G).h0 + times(G).iv } : null;
+  const r = rng(G.seed + 'radio'), z = zones(G)[0], inz = q => dist(q, z) < z.r - 10;
+  let all = PARK.filter(inz); if (all.length < 12) all = G.stations.filter(inz);
+  const mine = all.map(q => [r(), q]).sort((a, b) => a[0] - b[0]).map(a => a[1]).filter((_, k) => k % R.length === i), d = q => dist(q, me);
+  for (const [a, b, far] of [[50, 130, 45], [35, 170, 30], [25, 230, 15]]) { const q = mine.find(q => d(q) >= a && d(q) <= b && old.every(o => dist(o, q) > far)); if (q) return q; }
+  const far = mine.filter(q => d(q) > 25).sort((a, b) => d(a) - d(b)); return far.length ? far[hash(G.seed) % Math.min(4, far.length)] : all[0] || null;
 }
 export const fxOn = (p, k, now) => (p?.fx || []).find(f => f.k === k && now >= f.t && now < f.t + POWERS[k].dur * 1000);
 export const teamFx = (ps, st, role, k, now) => { for (const p of ps) { if (st[p.id]?.role !== role) continue; const f = fxOn(p, k, now); if (f) return { ...f, by: p }; } return null; };

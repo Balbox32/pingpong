@@ -136,7 +136,7 @@ function route() {
   else if (S !== 'play' && S !== 'end' || me.round !== G.seed) begin();
   else if (G.phase === 'done' && !over) finish(G.over);
 }
-function blank() { Object.assign(me, { round: G.seed, tags: [], rej: [], fx: [], done: [], doing: null, outSince: 0, sos: null, sosx: [], ack: '', self: 0, selfBy: '', dead: 0, radio: 0, odo: 0, used: 0 }); inv = []; }
+function blank() { Object.assign(me, { round: G.seed, tags: [], rej: [], fx: [], done: [], doing: null, outSince: 0, sos: null, sosx: [], ack: '', self: 0, selfBy: '', dead: 0, radio: 0, spot: null, odo: 0, used: 0 }); inv = []; }
 function begin() {
   seat();
   const back = me.round === G.seed; if (!back) blank(); snaps = {}; trail = {}; lastRx = null; over = null; task = null; playAt = Date.now();
@@ -303,7 +303,12 @@ function finish(o) {
 }
 
 /* ---------- hud ---------- */
-const radioAt = () => G.cfg.radio && meSt().role === 'r' && !me.radio ? C.radioOf(G, me.id) : null, hasRadio = () => G?.cfg.radio && (meSt().role === 'h' || me.radio && meSt().role === 'r');
+// Chosen once per round, from this phone's own first location. The last spots are remembered so they don't repeat.
+const radioAt = () => {
+  if (!G.cfg.radio || meSt().role !== 'r' || me.radio) return null; const T = C.times(G), until = T.h0 + T.iv;
+  if (me.spot?.r !== G.seed) { if (!me.lat || !(me.acc <= 60) || !sim && (me._g || 0) < playAt || now() >= until) return null; const old = store.get('spots') || [], q = C.radioSpot(G, me.id, me, old); if (!q) return null; me.spot = { r: G.seed, lat: q.lat, lng: q.lng }; if (!sim) { store.set('spots', [{ lat: q.lat, lng: q.lng }, ...old].slice(0, 3)); save(); } }
+  return { ...me.spot, until };
+}, hasRadio = () => G?.cfg.radio && (meSt().role === 'h' || me.radio && meSt().role === 'r');
 const tch = {}, silenced = () => C.teamFx(ps(), st, 'h', 'silence', now());
 const chan = () => emg ? 'a' : !hasRadio() ? '' : meSt().role === 'r' && silenced() ? '' : meSt().role; // in an emergency everyone shares one channel
 const onAir = () => Object.keys(talkers).filter(k => talkers[k] > Date.now() && tch[k] === chan());
