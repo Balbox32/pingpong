@@ -410,7 +410,24 @@ QR למי שבלי אינטרנט|QR for players without internet
 שוחררת! אתה שוב ראנר. 15 שניות לברוח|You're free! You're a runner again. 15 seconds to run
 שוחרר וחזר לרוץ|was freed and is running again
 נעולים|Locked
-קשר חסום|Radio blocked`;
+קשר חסום|Radio blocked
+פתוח, נגיעה לסיום|Open, tap to end
+השמע שוב|Play again
+הודעה שקטה|Silent message
+נשלחת בלי לדבר, ומופיעה לידך על המפה.|Sent without talking, and shown next to you on the map.
+נשלח:|Sent:
+ראיתי אותו פה!|Spotted one here!
+בוא אליי|Come to me
+אני מקיף מהצד השני|I'm circling from the other side
+הוא ברח לי|He got away
+הנטר קרוב אליי!|Hunter near me!
+תברח משם!|Get out of there!
+אני מתחבא, הכול טוב|I'm hiding, all good
+בוא ניפגש|Let's meet up
+אני בסדר|I'm OK
+אני צריך עזרה|I need help
+מגיע עוד רגע|Almost there
+חכו לי|Wait for me`;
 const M = new Map(D.split('\n').map(l => { const i = l.indexOf('|'); return [l.slice(0, i), l.slice(i + 1)]; }));
 const HE = /[\u05d0-\u05ea]/, RX = new RegExp('(?<![\\u05d0-\\u05ea])(?:' + [...M.keys()].sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&')).join('|') + ')(?![\\u05d0-\\u05ea])', 'g');
 let lang = 'he'; try { lang = JSON.parse(localStorage.mz_lang || '"he"'); } catch { }

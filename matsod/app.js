@@ -17,7 +17,7 @@ const I = {
   star: 'M12 2.500l2.900 6.200 6.600.800-4.900 4.600 1.300 6.700-5.900-3.400-5.900 3.400 1.300-6.700-4.900-4.600 6.600-.800Z', pass: 'M12 3a9 9 0 0 1 9 9M12 3a9 9 0 0 0-6.400 15.400M21 12a9 9 0 0 1-2.600 6.400M8.500 12.500l2.700 2.700 5-5.500', radio: 'M8 9h9v12H8ZM10 9V2.500M11 12.500h3M11 17h.01M14 17h.01', qr: 'M4 4h6v6H4ZM14 4h6v6h-6ZM4 14h6v6H4ZM14 14h2v2M20 14v2M14 20h2M18 18h2v2', cut: 'M4 4l16 16M5 12.500a10 10 0 0 1 4.500-2.600M14 9.700a10 10 0 0 1 5 2.800M8.500 16a5 5 0 0 1 7 0',
   sos: 'M12 3 2.500 20h19ZM12 9.500v5M12 17.200v.1', globe: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',
   wave: 'M12 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2ZM8.500 15.500a5 5 0 0 1 0-7M15.500 8.500a5 5 0 0 1 0 7M5.500 18.500a9 9 0 0 1 0-13M18.500 5.500a9 9 0 0 1 0 13', mute: 'M4 9v6h4l5 4V5L8 9ZM16.500 9.500l5 5M21.500 9.500l-5 5', lock: 'M5 11h14v10H5ZM8 11V7.500a4 4 0 0 1 8 0V11M12 15v2', steps: 'M8 4c2 0 2.500 2.500 2 4.500l-.5 2H6.200L6 8.500C5.500 6 6 4 8 4ZM6.500 13h3M16 10c2 0 2.500 2.500 2 4.500l-.5 2h-3.300l-.2-2c-.5-2.500 0-4.500 2-4.500ZM14.500 19.500h3',
-  mirror: 'M12 3v18M9 7 3 17h6ZM15 7l6 10h-6Z', smoke: 'M7 18a4 4 0 0 1-.5-8 5.500 5.500 0 0 1 10.500-1.500A4.800 4.800 0 0 1 17 18ZM6 21.500h9', key: 'M8 11.500a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM11 12.500 20 3.500M16 7.500l3 3',
+  mirror: 'M12 3v18M9 7 3 17h6ZM15 7l6 10h-6Z', smoke: 'M7 18a4 4 0 0 1-.5-8 5.500 5.500 0 0 1 10.500-1.500A4.800 4.800 0 0 1 17 18ZM6 21.500h9', again: 'M4 12a8 8 0 1 0 2.500-5.800M4 3.500V8h4.500M10.500 9l5 3-5 3Z', msg: 'M4 5h16v11H11l-4.500 4V16H4ZM8 10.500h.01M12 10.500h.01M16 10.500h.01', key: 'M8 11.500a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM11 12.500 20 3.500M16 7.500l3 3',
   me: 'M12 7.500a4.500 4.500 0 1 0 0 9 4.500 4.500 0 0 0 0-9ZM12 2v3M12 19v3M2 12h3M19 12h3', all: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5', pocket: 'M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10Z', menu: 'M4 7h16M4 12h16M4 17h16', ok: 'M5 12.500 10 17.500 19.500 7', no: 'M6 6l12 12M18 6 6 18', share: 'M12 15V3M8 7l4-4 4 4M5 12v8h14v-8'
 };
 const ic = k => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${I[k]}"/></svg>`;
@@ -114,7 +114,7 @@ function onMsg(m, at) {
     if (m.d?.v !== 1) return; const n = cleanG(m.d); const first = !G;
     if (first || n.rev > G.rev || n.rev === G.rev && n.host < G.host) { const same = !first && n.seed === G.seed && n.phase === G.phase; n.pz = same ? G.pz : 0; G = n; seat(); store.set('g_' + code, { G, at: Date.now() }); if (!same || S === 'wait') route(); else if (S === 'lobby') render(); }
   } else if (m.k === 'hi') { setTimeout(() => { push(); if (G && (host() || !fresh(P.get(G.host) || {}))) pushG(); }, host() ? 50 : 400 + Math.random() * 600); setTimeout(gossip, 900); }
-  else if (m.k === 'r') hear(m.d); else if (m.k === 'v') radioIn(m.f, m.d);
+  else if (m.k === 'r') hear(m.d); else if (m.k === 'v') radioIn(m.f, m.d); else if (m.k === 'm') msgIn(m.f, m.d);
   else if (m.k === 'bye' && S === 'lobby') { P.delete(m.f); if (host() && extra(m.f)) A.rmextra(m.f); else render(); }
   if (G && m.f === G.host) { offs.push(at - m.ts); if (offs.length > 20) offs.shift(); const o = Math.min(...offs); if (Math.abs(o - off) > 120) off = o; }
 }
@@ -139,7 +139,7 @@ function route() {
 function blank() { Object.assign(me, { round: G.seed, tags: [], rej: [], fx: [], done: [], doing: null, outSince: 0, sos: null, sosx: [], ack: '', self: 0, selfBy: '', dead: 0, radio: 0, odo: 0, used: 0 }); inv = []; }
 function begin() {
   seat();
-  const back = me.round === G.seed; if (!back) blank(); snaps = {}; trail = {}; over = null; task = null; playAt = Date.now();
+  const back = me.round === G.seed; if (!back) blank(); snaps = {}; trail = {}; lastRx = null; over = null; task = null; playAt = Date.now();
   seenEv = { back: 1, tags: new Set(), fx: new Set(), role: '' }; S = body.dataset.s = 'play'; closeAll(); cam.follow = true; cam.fit = 1; tick(true); if (S !== 'play') return; ui.innerHTML = ''; drawHud(); keepOn(); if (!watch && needLoc()) gps();
   if (G.phase === 'done') return finish(G.over);
   if (G.roles[me.id] && now() < C.times(G).h0) roleCard(); else if (!G.roles[me.id]) toast('המשחק כבר רץ. המארח יכול לצרף אותך מהתפריט', '', 7000);
@@ -241,8 +241,8 @@ function tick(quiet) {
   if (watch && !needLoc()) { gpsOff(); push(); }
   if (watch && Date.now() - (me._g || 0) > 12000 && Date.now() - (me._q || 0) > 12000) { me._q = Date.now(); navigator.geolocation.getCurrentPosition(p => { if (!watch) return; me.lat = p.coords.latitude; me.lng = p.coords.longitude; me.acc = Math.round(p.coords.accuracy); me._g = Date.now(); }, () => { }, { enableHighAccuracy: true, maximumAge: 0, timeout: 11000 }); }
   if (emg) { me.outSince = 0; sosTick(); updHud(); return; }
-  if (E.sos) { E.sos = ''; pttUp(); if (full.dataset.k === 'sos') closeFull(); SND.good(); toast('החירום הסתיים. ממשיכים לשחק', 'r', 5000); }
-  if (E.ch && E.ch !== role) pttUp(); E.ch = role;
+  if (E.sos) { E.sos = ''; pttUp(); lastRx = null; if (full.dataset.k === 'sos') closeFull(); SND.good(); toast('החירום הסתיים. ממשיכים לשחק', 'r', 5000); }
+  if (E.ch && E.ch !== role) { pttUp(); lastRx = null; } E.ch = role;
   // zone
   if (me.lat && role !== 'x' && out > 0) { if (!me.outSince) { me.outSince = t; if (!quiet) { SND.bad(); } } } else me.outSince = 0;
   if (G.cfg.deadly && hunt && role === 'r' && me.outSince && t - me.outSince > 45000) me.dead = t;
@@ -270,9 +270,9 @@ function tick(quiet) {
   for (const p of others()) for (const r of p.rej || []) if (!E.tags.has('r' + r)) { E.tags.add('r' + r); if (!E.back && (me.tags || []).some(g => g.id === r)) { SND.bad(); say(`${p.name} אומר שלא נגעת בו`, 'r', 6000); } }
   for (const p of others()) { const k = p.doing?.tier === 3 ? p.doing.sp : ''; if (k && E['d' + p.id] !== k && !E.back) { SND.ping(); say(`${p.name} עושה משימה קשה. הוא על המפה!`, 't3', 5000); } E['d' + p.id] = k; }
   E.back = 0;
-  if (role === 'h' && C.fxOn(me, 'beeper', t)) { const n = near(foes()); if (n && n.d < 90 && t - lastBeat > 160 + n.d * 14) { lastBeat = t; tone(1250, 0, .06, 'square', .2); buzz(30); } }
+  if (role === 'h' && C.fxOn(me, 'beeper', t)) { const n = near(foes()); if (n && n.d < 90 && !onAir().length && t - lastBeat > 160 + n.d * 14) { lastBeat = t; tone(1250, 0, .06, 'square', .2); buzz(30); } }
   // heartbeat
-  if (G.cfg.pulse && hunt && role === 'r' && me.lat) { const n = near(foes()); if (n && n.d < 75 && t - lastBeat > 380 + n.d * 16) { lastBeat = t; SND.heart(); } }
+  if (G.cfg.pulse && hunt && role === 'r' && me.lat) { const n = near(foes()); if (n && n.d < 75 && !onAir().length && !mic && t - lastBeat > 380 + n.d * 16) { lastBeat = t; SND.heart(); } }
   if (t - lastTrail > 4000 && hunt) { lastTrail = t; for (const p of all) if (p.lat && st[p.id]) (trail[p.id] ||= []).push([t, p.lat, p.lng, st[p.id].role]); }
   if (task) taskTick();
   const o = C.outcome(G, st, t); if (o && !over) return finish(o);
@@ -293,10 +293,10 @@ const radioAt = () => G.cfg.radio && meSt().role === 'r' && !me.radio ? C.radioO
 const tch = {}, silenced = () => C.teamFx(ps(), st, 'h', 'silence', now());
 const chan = () => emg ? 'a' : !hasRadio() ? '' : meSt().role === 'r' && silenced() ? '' : meSt().role; // in an emergency everyone shares one channel
 const onAir = () => Object.keys(talkers).filter(k => talkers[k] > Date.now() && tch[k] === chan());
-const pttText = () => { const on = onAir().map(k => P.get(k)?.name), pals = others().some(p => st[p.id]?.role === meSt().role); return L(mic === 'on' ? 'מדבר… שחרר כדי לסיים' : mic ? 'פותח מיקרופון…' : on.length ? on.join(', ') + ' מדבר' : !links ? 'אין קליטה בלי אינטרנט' : emg ? 'דבר עם כולם: לחץ והחזק' : !chan() ? 'הקשר חסום' : ctx.role !== 'h' ? 'לחץ והחזק כדי לדבר' : pals ? 'קשר הנטרים: לחץ והחזק' : 'קשר הנטרים: אתה היחיד כרגע'); };
-const pttPaint = () => { const v = pttText(), on = !!onAir().length; document.querySelectorAll('.ptt').forEach(b => { const x = b.querySelector('span'); if (x.textContent !== v) x.textContent = v; b.classList.toggle('on', !!mic); b.classList.toggle('in', !mic && on); }); };
-const PTT = `<button class="ptt" data-ptt>${ic('radio')}<span></span></button>`;
-const talkers = {}; let mic = '', echo = [];
+const pttText = () => { const on = onAir().map(k => P.get(k)?.name), pals = others().some(p => st[p.id]?.role === meSt().role); return L(mic && locked ? 'פתוח, נגיעה לסיום' : mic === 'on' ? 'מדבר… שחרר כדי לסיים' : mic ? 'פותח מיקרופון…' : on.length ? on.join(', ') + ' מדבר' : !links ? 'אין קליטה בלי אינטרנט' : emg ? 'דבר עם כולם: לחץ והחזק' : !chan() ? 'הקשר חסום' : ctx.role !== 'h' ? 'לחץ והחזק כדי לדבר' : pals ? 'קשר הנטרים: לחץ והחזק' : 'קשר הנטרים: אתה היחיד כרגע'); };
+const pttPaint = () => { const v = pttText(), on = !!onAir().length; document.querySelectorAll('.ptt').forEach(b => { const x = b.querySelector('span'); if (x.textContent !== v) x.textContent = v; b.classList.toggle('on', !!mic); b.classList.toggle('in', !mic && on); }); document.querySelectorAll('[data-a=replay]').forEach(b => b.disabled = !!mic || !lastRx?.done); };
+const PTT = `<div class="radio"><button class="ptt" data-ptt>${ic('radio')}<span></span></button><button data-a="replay" aria-label="השמע שוב">${ic('again')}</button><button data-a="quick" aria-label="הודעה שקטה">${ic('msg')}</button></div>`;
+const talkers = {}; let mic = '', locked = false, downAt = 0, stopT = 0, echo = [], lastRx = null, lastMsg = 0; const bubbles = {};
 function radioHud() {
   const q = radioAt(), t = ctx.t, E = seenEv, live = q && t < q.until; if (E.rad && !live && !me.radio && ctx.role === 'r') { toast('מכשיר הקשר שלך נעלם', 'h', 5000); SND.bad(); } E.rad = !!live;
   hud.classList.toggle('hasrad', !!(live || hasRadio() || emg));
@@ -305,18 +305,33 @@ function radioHud() {
   put('rad', `<button class="near rad ${inn ? 'in' : ''}" data-a="radio" style="--c:#fff"><span class="tk">${ic('radio')}</span><span><b>מכשיר הקשר שלך</b><small>${esc(q.n)}, נעלם בעוד ${mmss(q.until - t)}</small></span>${inn ? '<span class="go">קח</span>' : d == null ? '' : `<span class="mt">${Math.round(d)} מ׳</span>`}</button>`);
 }
 function radioIn(from, d) {
-  const spy = meSt().role === 'h' && C.fxOn(me, 'tap', now()); const ch = st[from]?.role; // each team has its own channel, and an emergency opens one for everybody
-  if (S !== 'play' || !ac || !P.has(from)) return; if (d?.c === 'a') { if (!emg) return; } else if (emg || !ch || d?.c !== ch || ch === 'x' || ch === 'r' && !P.get(from)?.radio || chan() !== ch && !(spy && ch === 'r')) return; const i = d?.i, a = d?.a;
-  if (!Number.isInteger(i) || i < 0 || i > 60 || typeof a !== 'string' || a.length > 4400 || /[^A-Za-z0-9+/=]/.test(a)) return;
-  const ms = V.play(ac, from, sid(d.s), i, a, !!d.e, SND.click); talkers[from] = Date.now() + ms + 350; tch[from] = d.c; if (emg) pttPaint(); if (i === 0) buzz(50);
+  if (!allowed(from, d)) return; const i = d.i, a = d.a;
+  if (!Number.isInteger(i) || i < 0 || i > V.MAXI || typeof a !== 'string' || a.length > 2400 || /[^A-Za-z0-9+/=]/.test(a)) return;
+  const s = sid(d.s); if (!lastRx || lastRx.s !== s || lastRx.from !== from) lastRx = { s, from, c: d.c, parts: [] }; lastRx.parts.push([i, a, !!d.e]); if (d.e) { const x = lastRx; x.done = true; }
+  hearNow(from, d.c, V.play(ac, from, s, i, a, !!d.e, SND.click)); if (i === 0) buzz(50);
 }
+// Each team has its own channel, and an emergency opens one for everybody.
+function allowed(from, d) {
+  if (S !== 'play' || !ac || !P.has(from) || !d) return false; if (d.c === 'a') return !!emg; const ch = st[from]?.role, spy = meSt().role === 'h' && C.fxOn(me, 'tap', now());
+  return !emg && !!ch && ch !== 'x' && d.c === ch && (ch !== 'r' || !!P.get(from).radio) && (chan() === ch || !!spy && ch === 'r');
+}
+const hearNow = (from, c, ms) => { talkers[from] = Math.max(talkers[from] || 0, Date.now() + ms + 250); tch[from] = c; pttPaint(); };
+function replay2() { const x = lastRx; if (!x?.done || mic || onAir().length) return; const s = rid(), p = x.parts.slice().sort((a, b) => a[0] - b[0]), o = p[0][0]; let ms = 0; for (const [i, a, e] of p) ms = V.play(ac, x.from, s, i - o, a, e, SND.click); hearNow(x.from, x.c, ms); }
+// Silent messages, for when talking would give you away.
+const MSG = [['h', 'ראיתי אותו פה!'], ['h', 'בוא אליי'], ['h', 'אני מקיף מהצד השני'], ['h', 'הוא ברח לי'], ['r', 'הנטר קרוב אליי!'], ['r', 'תברח משם!'], ['r', 'אני מתחבא, הכול טוב'], ['r', 'בוא ניפגש'], ['a', 'אני בסדר'], ['a', 'אני צריך עזרה'], ['a', 'מגיע עוד רגע'], ['a', 'חכו לי']];
+function quickSheet() { const c = chan(); if (!c) return toast('ההנטרים חסמו את הקשר'); openSheet(`<h2>הודעה שקטה</h2><p class="dim">נשלחת בלי לדבר, ומופיעה לידך על המפה.</p><div class="who">${MSG.map((m, i) => m[0] === c ? `<button class="btn" data-a="sendq" data-v="${i}">${m[1]}</button>` : '').join('')}</div><button class="btn w" data-a="closesheet">סגור</button>`); }
+function sendQuick(n) { const c = chan(); closeSheet(); if (!links) return toast('אין קליטה: מכשיר הקשר צריך אינטרנט'); if (!c || MSG[n]?.[0] !== c) return; if (Date.now() - lastMsg < 1500) return; lastMsg = Date.now(); net?.send('m', { c, n }); bubbles[me.id] = { t: Date.now(), n }; buzz(30); toast(`נשלח: ${MSG[n][1]}`, ctx.role); }
+function msgIn(from, d) { if (!allowed(from, d) || !Number.isInteger(d.n) || MSG[d.n]?.[0] !== d.c) return; bubbles[from] = { t: Date.now(), n: d.n }; buzz([60, 60, 60]); if (d.c !== 'r') SND.click(); toast(`${P.get(from)?.name}: ${MSG[d.n][1]}`, d.c === 'r' ? 'r' : 'h', 6000); }
 async function pttDown() {
-  audio(); if (mic) return; if (links && !chan()) return toast('ההנטרים חסמו את הקשר'); if (!links) return toast('אין קליטה: מכשיר הקשר צריך אינטרנט'); const t = onAir()[0]; if (t) return toast(`${P.get(t)?.name} מדבר עכשיו`);
-  const ch = chan(), s = rid(), stop = setTimeout(pttUp, 15000); mic = s; echo = []; pttPaint();
-  try { const ok = await V.talk(ac, (i, a, e) => { if (sim) { echo.push([i, a, e]); if (e) echo.forEach(x => V.play(ac, 'me', s, ...x, SND.click)); } else net?.send('v', { s, i, a, c: ch, e: e ? 1 : 0 }); }); if (ok && mic) { mic = 'on'; SND.click(); buzz(30); } }
-  catch { mic = ''; toast('אין גישה למיקרופון. תאשר אותו בהגדרות האתר', 'h', 5000); } if (!mic) clearTimeout(stop); pttPaint();
+  audio(); if (mic) { if (locked) pttUp(); return; } if (links && !chan()) return toast('ההנטרים חסמו את הקשר'); if (!links) return toast('אין קליטה: מכשיר הקשר צריך אינטרנט'); const t = onAir()[0]; if (t) return toast(`${P.get(t)?.name} מדבר עכשיו`);
+  const ch = chan(), s = rid(); clearTimeout(stopT); stopT = setTimeout(pttUp, 30000); mic = s; locked = false; downAt = Date.now(); echo = []; pttPaint();
+  try {
+    const ok = await V.talk(ac, (i, a, e) => { if (sim) { echo.push([i, a, e]); if (e) { lastRx = { s, from: me.id, c: ch, parts: echo, done: true }; echo.forEach(x => V.play(ac, 'me', s, ...x, SND.click)); } } else net?.send('v', { s, i, a, c: ch, e: e ? 1 : 0 }); }, v => document.querySelectorAll('.ptt').forEach(b => b.style.setProperty('--lv', v.toFixed(2))));
+    if (ok && mic === s) { mic = 'on'; SND.click(); buzz(30); }
+  } catch { if (mic === s) pttUp(); toast('אין גישה למיקרופון. תאשר אותו בהגדרות האתר', 'h', 5000); } pttPaint();
 }
-function pttUp() { if (!mic) return; mic = ''; V.hush(); pttPaint(); }
+const pttRelease = () => { if (!mic || locked) return; if (Date.now() - downAt < 280) { locked = true; pttPaint(); } else pttUp(); }; // a quick tap leaves the channel open, hands free
+function pttUp() { if (!mic) return; mic = ''; locked = false; clearTimeout(stopT); V.hush(); pttPaint(); }
 function drawHud() {
   hud.hidden = false;
   hud.innerHTML = `<div class="top"><div class="rl" id="hr"></div><div class="ct"><small id="hl"></small><b id="ht"></b></div><div class="al"><small>ראנרים חיים</small><span id="ha"></span></div><div class="bar"><i id="hb"></i></div></div><div class="ban" id="ban" data-a="sosopen" hidden></div><div class="fx" id="fx"></div>
@@ -372,8 +387,8 @@ function usePower(i) {
   if (v.k === 'decoy') { const Z = ctx.z, far = G.stations.filter(s => C.dist(s, Z) < Z.r && me.lat && C.dist(s, me) > 60); const s = far[Math.floor(Math.random() * far.length)] || C.move(Z, Math.random() * 360, Z.r * .6); f.pos = { lat: s.lat, lng: s.lng }; }
   inv.splice(i, 1); me.fx.push(f); me.used++; closeSheet(); SND.good(); toast(`${C.POWERS[v.k].n} פועל`, ctx.role); push(); save(); tick();
 }
-function openPocket() { openFull('pocket', `<p id="pl"></p><div class="cd" id="pt"></div><p id="pz"></p><p style="font-size:16px;opacity:.75">המסך נעול מנגיעות. לחץ לחיצה ארוכה כדי לצאת.</p>`, 'pocket'); updPocket(); }
-function updPocket() { if (!$('#pt')) return; const [l, ms] = nextLabel(); $('#pl').textContent = l; $('#pt').textContent = mmss(ms); const o = ctx.out > 0; $('#pz').textContent = o ? `מחוץ לזון! ${Math.round(ctx.out)} מ׳` : ''; if (full.dataset.k === 'pocket') full.className = o ? 'pocket al' : 'pocket'; }
+function openPocket() { openFull('pocket', `<p id="pl"></p><div class="cd" id="pt"></div><p id="pz"></p><p id="pr" class="pr"></p><p style="font-size:16px;opacity:.75">המסך נעול מנגיעות. לחץ לחיצה ארוכה כדי לצאת.</p>`, 'pocket'); updPocket(); }
+function updPocket() { if (!$('#pt')) return; const [l, ms] = nextLabel(); $('#pl').textContent = l; $('#pt').textContent = mmss(ms); const o = ctx.out > 0; $('#pz').textContent = o ? `מחוץ לזון! ${Math.round(ctx.out)} מ׳` : ''; const a = onAir()[0], m = Object.entries(bubbles).filter(([k, v]) => k !== me.id && Date.now() - v.t < 9000).sort((x, y) => y[1].t - x[1].t)[0], pr = L(a ? `${P.get(a)?.name} מדבר` : m ? `${P.get(m[0])?.name}: ${MSG[m[1].n][1]}` : ''); if ($('#pr').textContent !== pr) $('#pr').textContent = pr; if (full.dataset.k === 'pocket') full.className = o ? 'pocket al' : 'pocket'; }
 
 /* ---------- missions ---------- */
 function openTask(s) {
@@ -520,7 +535,7 @@ function frame(ts) {
   if (ctx.role === 'h' && C.teamFx(ps(), st, 'h', 'trail', t)) { const A = ps(); for (const p of A) { if (st[p.id]?.role !== 'r' || C.hiddenR(A, st, p, t)) continue; for (const q of trail[p.id] || []) { const age = t - q[0]; if (age > 75000 || age < 12000 || q[3] !== 'r') continue; const [x, y] = scr(...C.toPx(q[1], q[2])); circ(g, x, y, 6); g.globalAlpha = 1 - age / 90000; g.fillStyle = COLS[p.col % 6] || COLS[0]; g.strokeStyle = '#071a1c'; g.lineWidth = 4; g.stroke(); g.fill(); } } g.globalAlpha = 1; }
   if (emg) { const [x, y] = scr(...pxy(sosPos(emg))), k = ts / 900 % 1; if (me.lat) { const [a, b] = scr(...pxy(me)); g.beginPath(); g.moveTo(a, b); g.lineTo(x, y); g.setLineDash([12, 9]); g.lineDashOffset = -ts / 30; g.lineWidth = 5; g.strokeStyle = '#fff'; g.stroke(); g.setLineDash([]); } for (const q of [k, (k + .5) % 1]) { circ(g, x, y, 14 + q * 60); g.strokeStyle = '#ff4a26'; g.globalAlpha = 1 - q; g.lineWidth = 6; g.stroke(); } g.globalAlpha = 1; circ(g, x, y, 15); g.fillStyle = '#ff4a26'; g.strokeStyle = '#fff'; g.lineWidth = 5; g.stroke(); g.fill(); label('חירום', x, y - 34, 800, 20); }
   const all = ps(), self = all.find(p => p.id === me.id);
-  for (const p of all) { if (p.id === me.id) continue; const s = emg && p.lat && fresh(p) && st[p.id] ? { lat: p.lat, lng: p.lng, why: 'team' } : C.seen(G, all, st, self, p, t, snaps); if (!s) { p._x = null; continue; } let [a, b] = pxy(s); const q = P.get(p.id); if (q._x != null && Math.hypot(a - q._x, b - q._y) < 160) { a = q._x + (a - q._x) * .18; b = q._y + (b - q._y) * .18; } q._x = a; q._y = b; const [x, y] = scr(a, b), team = s.why === 'team'; pin(x, y, COLS[p.col % 6] || COLS[0], (p.name || '?')[0], p.name + (s.why === 'snap' ? ' (היה פה)' : !fresh(p) ? ` (לפני ${Math.max(1, Math.round((Date.now() - (p._at || 0)) / 60000))} דק׳)` : ''), { ring: st[p.id].role === 'h' ? '#ff4a26' : '#f3f957', pulse: !team && s.why !== 'snap', t: ts, a: s.why === 'snap' || !fresh(p) ? .65 : 1, r: team ? 15 : 20 }); }
+  for (const p of all) { if (p.id === me.id) continue; const s = emg && p.lat && fresh(p) && st[p.id] ? { lat: p.lat, lng: p.lng, why: 'team' } : C.seen(G, all, st, self, p, t, snaps); if (!s) { p._x = null; continue; } let [a, b] = pxy(s); const q = P.get(p.id); if (q._x != null && Math.hypot(a - q._x, b - q._y) < 160) { a = q._x + (a - q._x) * .18; b = q._y + (b - q._y) * .18; } q._x = a; q._y = b; const [x, y] = scr(a, b), team = s.why === 'team'; pin(x, y, COLS[p.col % 6] || COLS[0], (p.name || '?')[0], p.name + (s.why === 'snap' ? ' (היה פה)' : !fresh(p) ? ` (לפני ${Math.max(1, Math.round((Date.now() - (p._at || 0)) / 60000))} דק׳)` : ''), { ring: st[p.id].role === 'h' ? '#ff4a26' : '#f3f957', pulse: !team && s.why !== 'snap', t: ts, a: s.why === 'snap' || !fresh(p) ? .65 : 1, r: team ? 15 : 20 }); const q2 = bubbles[p.id]; if (q2 && Date.now() - q2.t < 12000) label(MSG[q2.n][1], x, y - 54, 800, 16, '#5ff0b8'); else if (talkers[p.id] > Date.now()) { const k = ts / 700 % 1; circ(g, x, y - 23, 18 + k * 20); g.strokeStyle = '#5ff0b8'; g.globalAlpha = 1 - k; g.lineWidth = 4; g.stroke(); g.globalAlpha = 1; } }
   meDraw(t);
 }
 function replay(ts) {
@@ -555,6 +570,7 @@ const A = {
   closefull: closeFull, closesheet: closeSheet, follow: () => { cam.follow = true; cam.z = Math.max(cam.z, 1.3); }, fit: () => { cam.fit = 2; }, pocket: openPocket, menu,
   near: () => { if (emg) return toast('המשחק עצור בגלל חירום'); if (ctx.near) openTask(ctx.near); else if (ctx.nearest) { cam.follow = false;[cam.x, cam.y] = C.toPx(ctx.nearest.lat, ctx.nearest.lng); } },
   sos: () => { if (emg) A.sosopen(); else sosSheet(); }, sospick: (v, el) => { pick[el.dataset.k] = el.dataset.k === 'why' ? +v : v; sosSheet(); }, sosopen: () => { if (emg) { sosCard(); sosTick(); } }, sosack: () => { me.ack = emg?.id || ''; push(); sosTick(); }, sosmap: () => { closeFull(); if (!emg) return; const q = pxy(sosPos(emg)), m = me.lat ? pxy(me) : q; cam.follow = false; cam.x = (q[0] + m[0]) / 2; cam.y = (q[1] + m[1]) / 2; cam.z = clamp(Math.min(W / (Math.abs(q[0] - m[0]) + 160), H * .5 / (Math.abs(q[1] - m[1]) + 160)), .4, 2); },
+  replay: replay2, quick: quickSheet, sendq: v => sendQuick(+v),
   radio: () => { const q = radioAt(); if (!q) return; if (me.lat && C.dist(me, q) < reach()) { me.radio = now(); SND.good(); push(); save(); toast('מכשיר הקשר אצלך. לחץ והחזק כדי לדבר עם הראנרים', 'r', 5000); tick(); } else { cam.follow = false;[cam.x, cam.y] = pxy(q); } },
   addextra: () => openSheet('<h2>שחקן בלי אינטרנט</h2><p>הטלפון שלו צריך לפתוח את האתר פעם אחת עם אינטרנט, למשל דרך נקודה חמה שלך. אחרי שמתחילים הוא לוחץ "אין לי אינטרנט" וסורק QR מהמסך שלך.</p><input class="in" id="xn" maxlength="12" placeholder="איך קוראים לו?" autocomplete="off" aria-label="שם השחקן"><button class="btn run" data-a="saveextra">הוסף</button><button class="btn" style="background:#1a4649" data-a="closesheet">ביטול</button>'),
   saveextra: () => { const n = $('#xn').value.trim().slice(0, 12); if (!n) return; const used = [...P.values()].map(p => p.col), c = COLS.findIndex((_, i) => !used.includes(i)); closeSheet(); setG(x => { (x.extra ||= []).push({ id: rid(), name: n, col: Math.max(0, c) }); }); },
@@ -574,7 +590,7 @@ document.addEventListener('change', e => { if (e.target.type === 'range') { e.ta
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'cd') A.join(); });
 let holdT; const unhold = () => { clearTimeout(holdT); document.querySelector('.hold.p')?.classList.remove('p'); };
 document.addEventListener('pointerdown', e => { const h = e.target.closest?.('[data-hold]'); if (h) { h.classList.add('p'); holdT = setTimeout({ done: wonTask, sos: sendSOS, sosend: endSOS }[h.dataset.hold], 720); } else if (e.target.closest?.('[data-ptt]')) pttDown(); else if (pocket) holdT = setTimeout(() => { buzz(60); closeFull(); }, 1300); });
-for (const k of ['pointerup', 'pointercancel']) document.addEventListener(k, () => { unhold(); pttUp(); }); document.addEventListener('contextmenu', e => { if (e.target.id !== 'nm' && e.target.id !== 'cd') e.preventDefault(); });
+for (const k of ['pointerup', 'pointercancel']) document.addEventListener(k, e => { unhold(); pttRelease(); }); document.addEventListener('contextmenu', e => { if (e.target.id !== 'nm' && e.target.id !== 'cd') e.preventDefault(); });
 addEventListener('beforeunload', save);
 
 setInterval(() => tick(), 250);
@@ -585,4 +601,4 @@ if (navigator.serviceWorker) navigator.serviceWorker.register('sw.js').then(r =>
 requestAnimationFrame(frame); render();
 const inC = location.hash.slice(1).toUpperCase(); if (/^[A-Z0-9]{8}$/.test(inC)) { draft = inC; if (store.get('code') === inC && me.name) enter(inC); else render(); }
 if (document.fonts) document.fonts.load('700 20px Karantina').catch(() => { });
-if (['localhost', '127.0.0.1'].includes(location.hostname)) window.__mz = { L, get s() { return { snaps, S, G, me, st, ctx, inv, task, cam, P, over, links }; }, C, A, gotQR, packQR, bigQR, hasRadio: () => hasRadio(), talkers, inv: k => inv.push({ k, id: rid() }), set sim(v) { sim = v; } };
+if (['localhost', '127.0.0.1'].includes(location.hostname)) window.__mz = { L, V, get rx() { return lastRx; }, bubbles, get mic() { return [mic && 'on', locked]; }, get s() { return { snaps, S, G, me, st, ctx, inv, task, cam, P, over, links }; }, C, A, gotQR, packQR, bigQR, hasRadio: () => hasRadio(), talkers, inv: k => inv.push({ k, id: rid() }), set sim(v) { sim = v; } };

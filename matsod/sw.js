@@ -1,5 +1,5 @@
 // Keeps the whole game on the phone, so it opens and runs with no internet.
-const V = 'matsod-7', F = ['index.html', 'style.css', 'app.js', 'core.js', 'net.js', 'ar.js', 'voice.js', 'lang.js', 'c1.webp', 'vendor/three.module.min.js', 'vendor/three.core.min.js', 'vendor/qrcode.js', 'vendor/jsQR.js', 'vendor/karantina-hebrew-700-normal.woff2', 'vendor/karantina-latin-700-normal.woff2', 'vendor/rubik-hebrew-wght-normal.woff2', 'vendor/rubik-latin-wght-normal.woff2'];
+const V = 'matsod-8', F = ['index.html', 'style.css', 'app.js', 'core.js', 'net.js', 'ar.js', 'voice.js', 'lang.js', 'c1.webp', 'vendor/three.module.min.js', 'vendor/three.core.min.js', 'vendor/qrcode.js', 'vendor/jsQR.js', 'vendor/karantina-hebrew-700-normal.woff2', 'vendor/karantina-latin-700-normal.woff2', 'vendor/rubik-hebrew-wght-normal.woff2', 'vendor/rubik-latin-wght-normal.woff2'];
 const key = f => new URL(f, registration.scope).href, NAME = V + registration.scope;
 self.addEventListener('install', e => e.waitUntil((async () => {
   const c = await caches.open(NAME);

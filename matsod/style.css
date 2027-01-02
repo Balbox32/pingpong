@@ -137,3 +137,6 @@ body:not([data-s=play]) #toasts{inset:calc(14px + var(--st)) 12px auto}
 @media(max-height:700px){.hasrad .sosbtn{bottom:300px}.sosbtn{bottom:226px}}
 [dir=ltr] #full.sos h1{font-size:min(22vw,100px)}
 .badfx{background:#c81e04!important;color:#fff}.badfx b{color:#fff!important}#full.sos .ptt{background:#fff;color:#0a2224}#full.sos .ptt.on{background:#0a2224;color:#fff}#full.sos .ptt.in{background:#5ff0b8}
+.radio{display:grid;grid-template-columns:1fr 60px 60px;gap:8px}.radio>button{min-height:66px;border-radius:18px}.radio>button:not(.ptt){background:#0a2224f2;color:#eafff5;display:grid;place-items:center}.radio>button:not(.ptt) svg{width:30px;height:30px}.radio>button[disabled]{opacity:.35}
+.ptt{position:relative;overflow:hidden;padding:0 10px;font-size:17px;line-height:1.2}.ptt>*{position:relative}.ptt.on::before{content:"";position:absolute;inset:0;background:#0006;transform-origin:left;transform:scaleX(var(--lv,0));transition:transform .08s linear}
+#full.sos .radio>button:not(.ptt){background:#8f1502}#sheet{z-index:10}#toasts{z-index:11}.pr{min-height:1.5em;color:#5ff0b8;font-weight:700}
